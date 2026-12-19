@@ -41,10 +41,10 @@ class DuelView {
   constructor(me, names, send, { onAgain, onLeave, replayable = true }) {
     names = names.map((n, i) => (i === me ? n : called(n)));
     Object.assign(this, { me, names, send, onAgain, onLeave, replayable, queue: [], busy: false });
-    show('duel'); $('#result').classList.remove('open'); $('#log').replaceChildren(); $('#net').hidden = true;
+    show('duel'); $('#result').classList.remove('open'); $('#log').replaceChildren(); $('#net').hidden = true; $('#chain').hidden = true;
     this.board = new Board($('#table'), me, {
       card: (o, e) => this.prompter.onCard(o, e), dbl: (o) => this.prompter.onDbl(o), canDrag: (o) => this.prompter.canDrag(o), dragStart: () => this.prompter.closeMenu(), drop: (o, z, t) => this.prompter.onDrop(o, z, t), pile: (c, l) => this.prompter.onPile(c, l), zone: (c, l, s) => this.prompter.onZone(c, l, s), look, zoom, toast, foe: names[1 - me],
-      log: (t, code) => this.log(t, code), lp: (c, n) => this.lp(c, n), flash: (c) => { const b = $(c === me ? '#lpMe' : '#lpFoe'); b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit'); },
+      log: (t, code) => this.log(t, code), chain: (list) => this.chain(list), lp: (c, n) => this.lp(c, n), flash: (c) => { const b = $(c === me ? '#lpMe' : '#lpFoe'); b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit'); },
       phase: (p) => this.phase(p), turn: (s) => { $('#turn').textContent = `Turn ${s.turn}`; document.body.classList.toggle('myturn', s.turnPlayer === me); },
     });
     this.board.speed = prefs.speed;
@@ -55,6 +55,11 @@ class DuelView {
   }
   lp(c, n) { const b = $(c === this.me ? '#lpMe' : '#lpFoe'); $('b', b).textContent = n; $('i', b).style.width = Math.min(100, n / 80) + '%'; b.classList.toggle('low', n <= 2000); }
   phase(p) { $('#phase').textContent = PHASE_NAMES[p] ?? ''; }
+  chain(list) {
+    const box = $('#chain'); box.hidden = !list.length; if (!list.length) { box.replaceChildren(); return; }
+    box.replaceChildren(h('b', '', list.length > 1 ? `Chain (${list.length}): the top one happens first` : 'Chain'));
+    [...list].reverse().forEach((l, i) => { const row = h('button', (l.mine ? 'mine' : 'theirs') + (l.now ? ' now' : ''), `${list.length - i}. ${cardName(l.code)}`); row.title = l.text || ''; row.onmouseenter = () => look(l.code); row.onclick = () => zoom(l.code); box.append(row); });
+  }
   log(text, code) { const l = $('#log'), e = h(code ? 'button' : 'p', text.startsWith('—') ? 'turnline' : '', text.replace(/^— | —$/g, '')); if (code) { e.onclick = () => zoom(code); e.onmouseenter = () => look(code); } const stick = l.scrollHeight - l.scrollTop - l.clientHeight < 60; l.append(e); while (l.children.length > 400) l.firstChild.remove(); if (stick) l.scrollTop = l.scrollHeight; }
   waiting(on) { $('#wait').hidden = !on; $('#wait span').textContent = `Waiting for ${this.names[1 - this.me]}`; }
   update(u) { this.queue.push(u); if (!this.busy) this.run(); }
@@ -234,6 +239,7 @@ function wire() {
   $('#respond').onchange = (e) => { prefs.auto = e.target.value; savePrefs(); if (session?.view) session.view.prompter.mode = prefs.auto; }; $('#respond').value = prefs.auto;
   const bind = (id, key, conv, fn) => { const e = $(id); if (e.type === 'checkbox') e.checked = prefs[key]; else e.value = prefs[key]; e.onchange = () => { prefs[key] = conv(e); savePrefs(); fn?.(); }; };
   bind('#speed', 'speed', (e) => Number(e.value)); bind('#volume', 'volume', (e) => Number(e.value), () => { setVolume(prefs.volume); sound('activate'); }); bind('#art', 'art', (e) => e.checked, () => { setOfficialArt(prefs.art); forgetFaces(); toast('This applies to cards drawn from now on.'); }); bind('#lethal', 'lethal', (e) => e.value, () => { if (session?.view) session.view.prompter.lethal = prefs.lethal; }); bind('#autoPlace', 'place', (e) => e.checked, () => { if (session?.view) session.view.prompter.autoPlace = prefs.place; });
+  $('#howto').onclick = () => $('#guide').showModal(); $('#closeGuide').onclick = () => $('#guide').close(); if (!store.get('seenGuide', false)) { store.set('seenGuide', true); setTimeout(() => $('#guide').showModal(), 400); }
   for (const b of document.querySelectorAll('[data-settings]')) b.onclick = () => $('#settings').showModal(); $('#closeSettings').onclick = () => $('#settings').close();
   $('#skip').onclick = skipAnimations; $('#keys').onclick = () => $('#keyhelp').showModal(); $('#closeKeys').onclick = () => $('#keyhelp').close();
   $('#fullscreen').onclick = () => fullScreen(!document.fullscreenElement); $('#fullscreen').hidden = !document.documentElement.requestFullscreen;

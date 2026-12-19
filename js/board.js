@@ -195,12 +195,16 @@ export class Board {
       case MSG.SET: { const o = this.at(e.controller, e.location, e.sequence); say(`${who(e.controller)} Set a card`); sound('set'); if (o) this.ring(o.cur, '#9db0d8', 70); return this.wait(120); }
       case MSG.POS_CHANGE: { const o = this.at(e.controller, e.location, e.sequence); if (o) { if (e.code) this.setCode(o, e.code); this.turn(o, isDown(e.position)); sound('set'); await this.go(o, this.restPose(e.controller, e.location, e.sequence, e.position), 260); } return undefined; }
       case MSG.CHAINING: {
+        (this.chain ??= []).push({ code: e.code, mine: e.triggering_controller === this.me, text: describe(e.description) }); this.on.chain?.(this.chain);
         const text = describe(e.description); say(`${who(e.triggering_controller)} activated ${cardName(e.code)}${text ? ': ' + text : ''}`, e.code);
         const o = e.location & (LOC.MZONE | LOC.SZONE | LOC.HAND) ? this.at(e.controller, e.location, e.sequence) : null, at = o?.cur ?? this.xy(e.controller, e.location, e.sequence);
         if (o) { this.setCode(o, e.code); if (e.location !== LOC.HAND || e.controller === this.me) this.turn(o, false); o.el.classList.add('cast'); setTimeout(() => o.el.classList.remove('cast'), 900 * this.speed); }
         sound('activate'); this.ring(at, this.colorOf(e.code), 120); this.fx.burst(at.x, at.y, this.colorOf(e.code), 26 * !!this.speed);
         return this.splash(e.code, e.chain_size > 1 ? `Chain Link ${e.chain_size}` : 'Activate', at);
       }
+      case MSG.CHAIN_SOLVING: { const l = this.chain?.[e.chain_size - 1] ?? this.chain?.at(-1); if (l) { l.now = true; this.on.chain?.(this.chain); } return undefined; }
+      case MSG.CHAIN_SOLVED: this.chain?.pop(); this.on.chain?.(this.chain ?? []); return undefined;
+      case MSG.CHAIN_END: this.chain = []; this.on.chain?.(this.chain); return undefined;
       case MSG.CHAIN_NEGATED: case MSG.CHAIN_DISABLED: say('It was negated'); sound('negate'); return this.banner('Negated', 'negate', 560);
       case MSG.BECOME_TARGET: for (const t of e.cards) { const o = this.at(t.controller, t.location, t.sequence), p = o?.cur ?? this.xy(t.controller, t.location, t.sequence); this.mark('target', p); if (o?.code) say(`Target: ${cardName(o.code)}`, o.code); } sound('target'); return this.wait(420);
       case MSG.ATTACK: return this.attack(e, who, say);
@@ -325,7 +329,9 @@ export class Board {
   }
 
   // ---- highlights used by the questions
-  clearHighlights() { this.stage.querySelectorAll('.can,.picked,.maybe').forEach((x) => x.classList.remove('can', 'picked', 'maybe')); }
+  clearHighlights() { this.stage.querySelectorAll('.can,.picked,.maybe').forEach((x) => x.classList.remove('can', 'picked', 'maybe')); this.stage.querySelectorAll('.preview').forEach((x) => x.remove()); }
+  /** A label over a card, such as what an attack on it would do. kind: good, bad or even. */
+  preview(el, text, kind) { const p = document.createElement('div'); p.className = 'preview ' + kind; p.textContent = text; el.append(p); }
   el(c, loc, seq) { return loc & (LOC.HAND | LOC.MZONE | LOC.SZONE) ? this.at(c, loc, seq)?.el : this.piles.get(`${c}:${loc}`); }
 }
 const tf = (p) => `translate(${p.x}px,${p.y}px) rotate(${p.r}deg) scale(${p.s})`;

@@ -17,7 +17,7 @@
 <main>
 
 <section id="home" hidden>
-  <header class="top"><div><h1>Duel Simulator</h1><p>Custom Yu-Gi-Oh! cards, full rules</p></div><button class="ghost" data-settings>Settings</button></header>
+  <header class="top"><div><h1>Duel Simulator</h1><p>Custom Yu-Gi-Oh! cards, full rules</p></div><div class="row"><button id="howto" class="ghost">How to play</button><button class="ghost" data-settings>Settings</button></div></header>
   <div class="homegrid">
     <div class="play">
       <label class="field">Your name<input id="name" maxlength="20" autocomplete="off" placeholder="Player"></label>
@@ -49,6 +49,7 @@
     <div id="lpFoe" class="lp foe"><span id="nameFoe"></span><b>8000</b><div><i></i></div></div>
     <div id="lpMe" class="lp me"><span id="nameMe"></span><b>8000</b><div><i></i></div></div>
     <div id="net" hidden role="status"></div>
+    <div id="chain" hidden aria-live="polite"></div>
     <div id="bar" class="bar" role="status"></div>
     <div id="wait" hidden role="status"><span></span><i></i><i></i><i></i></div>
     <div id="dialog"></div>
@@ -70,6 +71,15 @@
   <label class="check"><input id="autoPlace" type="checkbox"> Choose zones on my side for me</label>
   <label class="check"><input id="art" type="checkbox"> Show official card pictures (loaded from ygoprodeck.com)</label>
   <button id="closeSettings" class="main">Done</button></dialog>
+<dialog id="guide"><h2>How to play</h2><ol class="guide">
+  <li><b>Pick a deck</b> on the home page, then <b>Play the bot</b> to practise, or <b>Open a room</b> and send your friend the code.</li>
+  <li><b>Glowing cards</b> can do something right now. Click one to see what, or drag it to where you want it.</li>
+  <li><b>Read any card</b> by pointing at it (on a phone, tap it). The panel on the left shows its text.</li>
+  <li><b>When a question pops up</b>, the effect it's about is highlighted in the card text.</li>
+  <li><b>To attack,</b> press <b>Battle Phase</b>, then drag your monster onto theirs. Each target shows what would happen.</li>
+  <li><b>The chain</b> appears at the top left when effects stack up. The last one added happens first.</li>
+  <li><b>Stuck?</b> When nothing is left to do, the next button glows. When you can win, the game offers to attack for you.</li></ol>
+  <button id="closeGuide" class="main">Let's duel</button></dialog>
 <dialog id="keyhelp"><h2>Shortcuts</h2><table class="keys">
   <tr><td><kbd>B</kbd></td><td>Battle Phase</td></tr><tr><td><kbd>M</kbd></td><td>Main Phase 2</td></tr><tr><td><kbd>E</kbd></td><td>End turn</td></tr>
   <tr><td><kbd>Space</kbd> or <kbd>Enter</kbd></td><td>The gold button: confirm, or "No, carry on"</td></tr><tr><td><kbd>1</kbd>–<kbd>9</kbd></td><td>Pick from a card's menu</td></tr>

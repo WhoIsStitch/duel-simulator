@@ -18,7 +18,7 @@ export class Prompter {
   clear() {
     this.board.clearHighlights(); this.actions.clear(); this.click = this.zoneClick = null; this.pileActions = null;
     this.ui.bar.replaceChildren(); this.ui.bar.className = 'bar'; this.ui.dialog.replaceChildren(); this.ui.dialog.classList.remove('open'); this.closeMenu();
-    for (const b of Object.values(this.ui.phases)) b.disabled = true;
+    for (const b of Object.values(this.ui.phases)) { b.disabled = true; b.classList.remove('suggest'); }
   }
   answer(r) { this.clear(); sound('click'); this.current = null; this.send(r); }
 
@@ -140,7 +140,7 @@ export class Prompter {
       if (m.type === MSG.SELECT_YESNO && this.aim) { const direct = !!this.aim.direct; if (direct) this.aim = null; return this.answer({ type: RES.YESNO, yes: direct }); }
     }
     const aim = this.aim; this.aim = null;
-    if (aim && m.type === MSG.SELECT_CARD && m.min === 1 && m.max === 1) { const i = m.selects.findIndex((c) => c.controller === aim.c && c.location === aim.loc && c.sequence === aim.seq); if (i >= 0) { this.hint = 0; return this.answer({ type: RES.CARD, indicies: [i] }); } }
+    if (aim && m.type === MSG.SELECT_CARD && m.min === 1 && m.max === 1) { this.attacking = null; const i = m.selects.findIndex((c) => c.controller === aim.c && c.location === aim.loc && c.sequence === aim.seq); if (i >= 0) { this.hint = 0; return this.answer({ type: RES.CARD, indicies: [i] }); } }
     if (m.type === MSG.SELECT_IDLECMD || m.type === MSG.SELECT_BATTLECMD) this.wish = null;
     switch (m.type) {
       case MSG.SELECT_IDLECMD: {
@@ -152,13 +152,15 @@ export class Prompter {
         m.spell_sets.forEach((c, i) => act(c, 'Set', R(IDLE.SSET)(c, i)));
         m.pos_changes.forEach((c, i) => { const x = state.players[c.controller].mzone[c.sequence]; act(c, x && x.position & POS.FACEDOWN ? 'Flip Summon' : x && x.position & POS.DEFENSE ? 'Change to Attack' : 'Change to Defense', R(IDLE.POS)(c, i)); });
         this.phase('battle', m.to_bp, { type: RES.IDLECMD, action: IDLE.TO_BP, index: 0 }); this.phase('end', m.to_ep, { type: RES.IDLECMD, action: IDLE.TO_EP, index: 0 });
-        this.bar('Your move. Click a glowing card, or drag it.'); if (m.to_bp) this.offerLethal(m, state); break;
+        if (!this.actions.size) { const next = m.to_bp ? 'battle' : 'end'; this.ui.phases[next].classList.add('suggest'); this.bar(m.to_bp ? 'Nothing else to do here. Go to the Battle Phase, or end your turn.' : 'Nothing left to do. End your turn.'); }
+        else this.bar('Your move. Click a glowing card, or drag it.'); if (m.to_bp) this.offerLethal(m, state); break;
       }
       case MSG.SELECT_BATTLECMD: {
-        m.attacks.forEach((c, i) => act(c, 'Attack', { type: RES.BATTLECMD, action: BATTLE.ATTACK, index: i }));
+        m.attacks.forEach((c, i) => { act(c, 'Attack', { type: RES.BATTLECMD, action: BATTLE.ATTACK, index: i }); const k = keyOf(c.controller, c.location, c.sequence), list = this.actions.get(k), a = list.at(-1), go = a[1]; a[1] = () => { this.attacking = { seq: c.sequence }; go(); }; });
         m.chains.forEach((c, i) => act(c, describe(c.description) || 'Activate', { type: RES.BATTLECMD, action: BATTLE.CHAIN, index: i }, c.description));
         this.phase('main2', m.to_m2, { type: RES.BATTLECMD, action: BATTLE.TO_M2, index: 0 }); this.phase('end', m.to_ep, { type: RES.BATTLECMD, action: BATTLE.TO_EP, index: 0 });
-        this.bar(m.attacks.length ? 'Choose a monster to attack with.' : 'No more attacks.'); if (m.attacks.length) this.offerLethal(m, state); break;
+        if (!m.attacks.length) { const next = m.to_m2 ? 'main2' : 'end'; this.ui.phases[next].classList.add('suggest'); this.bar(m.chains.length ? 'No more attacks.' : `No more attacks. ${m.to_m2 ? 'Go to Main Phase 2, or end your turn.' : 'End your turn.'}`); }
+        else this.bar('Choose a monster to attack with.'); if (m.attacks.length) this.offerLethal(m, state); break;
       }
       case MSG.SELECT_CHAIN: {
         const quiet = !m.forced && (this.mode === 'off' || this.mode === 'auto' && !m.spe_count);
@@ -179,7 +181,7 @@ export class Prompter {
       }
       case MSG.SELECT_YESNO: { const from = Math.floor(m.description / 1048576), code = DB.has(from) ? from : 0; if (code) this.ui.look(code, null, m.description); this.yesno(describe(m.description, this.lastChain ? cardName(this.lastChain) : '') || 'Do you want to do this?', RES.YESNO, code, code ? focusText(code, m.description) : ''); break; }
       case MSG.SELECT_OPTION: this.buttons(this.title('Choose one'), m.options.map((d, i) => [describe(d) || `Option ${i + 1}`, () => this.answer({ type: RES.OPTION, index: i })])); break;
-      case MSG.SELECT_CARD: this.choose({ title: this.title('Choose a card'), cards: m.selects, min: m.min, max: m.max, cancel: m.can_cancel ? () => this.answer({ type: RES.CARD, indicies: null }) : null, done: (x) => this.answer({ type: RES.CARD, indicies: x }) }); break;
+      case MSG.SELECT_CARD: { const atk = this.attacking; this.attacking = null; if (atk) this.attackPreview(atk, m, state); } this.choose({ title: this.title('Choose a card'), cards: m.selects, min: m.min, max: m.max, cancel: m.can_cancel ? () => this.answer({ type: RES.CARD, indicies: null }) : null, done: (x) => this.answer({ type: RES.CARD, indicies: x }) }); break;
       case MSG.SELECT_TRIBUTE: this.choose({ title: this.title('Choose monsters to Tribute'), cards: m.selects, min: m.min, max: m.max, ok: (x) => x.length > 0 && x.length <= m.max && x.reduce((a, i) => a + (m.selects[i].release_param || 1), 0) >= m.min, sub: `You need ${m.min}.`, label: 'Tribute', cancel: m.can_cancel ? () => this.answer({ type: RES.TRIBUTE, indicies: null }) : null, done: (x) => this.answer({ type: RES.TRIBUTE, indicies: x }) }); break;
       case MSG.SELECT_SUM: { const fixed = m.selects_must.map((c) => cardName(c.code)).join(', '); this.choose({ title: this.title('Choose the materials'), cards: m.selects, min: 1, max: m.selects.length, ok: (x) => sumOk(m, x), sub: `The total must be ${m.amount}${m.select_max ? ' or more' : ''}.${fixed ? ` Already counted: ${fixed}.` : ''}`, done: (x) => this.answer({ type: RES.SUM, indicies: x }) }); break; }
       case MSG.SELECT_UNSELECT_CARD: {
@@ -281,6 +283,19 @@ export class Prompter {
       else if (e.type === MSG.CHAINING) out.push(/activate/i);
     }
     return out;
+  }
+  /** Over each monster you could attack: what would happen. */
+  attackPreview(atk, m, state) {
+    const me = this.board.me, a = state?.players[me].mzone[atk.seq]; if (!a) return;
+    for (const c of m.selects) {
+      if (c.controller === me || c.location !== LOC.MZONE) return;
+      const t = state.players[c.controller].mzone[c.sequence], el = this.board.el(c.controller, c.location, c.sequence); if (!t || !el) continue;
+      let text, kind;
+      if (!t.code || t.position & POS.FACEDOWN) { text = 'Face-down: unknown'; kind = 'even'; }
+      else if (t.position & POS.DEFENSE) { const d = a.atk - t.def; text = d > 0 ? 'Destroys it' : d === 0 ? 'Nothing happens' : `You take ${-d}`; kind = d > 0 ? 'good' : d === 0 ? 'even' : 'bad'; }
+      else { const d = a.atk - t.atk; text = d > 0 ? `Destroys it · ${d} damage` : d === 0 ? 'Both are destroyed' : `Yours is destroyed · you take ${-d}`; kind = d > 0 ? 'good' : d === 0 ? 'even' : 'bad'; }
+      this.board.preview(el, text, kind);
+    }
   }
   phase(name, on, r) { const b = this.ui.phases[name]; b.disabled = !on; b.onclick = () => this.answer(r); }
   yesno(text, type, code, quote) {

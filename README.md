@@ -21,6 +21,10 @@ To practise alone, press **Play the bot**. It knows the rules but isn't good at 
 - **Keyboard:** **B** Battle Phase, **M** Main Phase 2, **E** end turn, **Space** or **Enter** presses the gold button, **1–9** pick from a card's menu, **S** skips the animations playing now. Press **?** or **Keys** for the list.
 - **Skip ⏩** fast-forwards the animations until your next choice.
 - **Which effect?** When you're asked whether to use an effect, the question quotes that effect, and its line is highlighted in the card text. Pointing at a choice in a card's menu highlights its line too.
+- **Attack preview:** when you choose what to attack, each target shows what would happen, for example "Destroys it · 500 damage".
+- **Chain list:** when effects stack up, a list at the top left shows the chain. The top one happens first.
+- **What next?** When you have nothing left to do, the next step's button glows.
+- **How to play:** a short guide opens the first time, and any time from the home page.
 - **Attack for game:** when your monsters can win this turn, the simulator offers to make the attacks for you. In **Settings** you can have it just do it, or turn it off. If your opponent stops an attack and the win is gone, it hands control back to you. It never counts on a face-down monster.
 - **A− and A+** change the text size.
 - **Ask me to respond** sets how often you're asked whether you want to chain.
