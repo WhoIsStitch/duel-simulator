@@ -44,6 +44,7 @@ export class Prompter {
     t.onmouseenter = t.onfocus = () => this.ui.look(c.code); t.oncontextmenu = (e) => { e.preventDefault(); if (c.code) this.ui.zoom(c.code); };
     return t;
   }
+  closeDialog() { this.ui.dialog.replaceChildren(); this.ui.dialog.classList.remove('open'); }
   closeMenu() { this.ui.menu.replaceChildren(); this.ui.menu.classList.remove('open'); }
   openMenu(o, el, list) {
     const m = this.ui.menu; m.replaceChildren(h('b', '', cardName(o.code)));
@@ -151,14 +152,14 @@ export class Prompter {
         m.monster_sets.forEach((c, i) => act(c, 'Set', R(IDLE.MSET)(c, i)));
         m.spell_sets.forEach((c, i) => act(c, 'Set', R(IDLE.SSET)(c, i)));
         m.pos_changes.forEach((c, i) => { const x = state.players[c.controller].mzone[c.sequence]; act(c, x && x.position & POS.FACEDOWN ? 'Flip Summon' : x && x.position & POS.DEFENSE ? 'Change to Attack' : 'Change to Defense', R(IDLE.POS)(c, i)); });
-        this.phase('battle', m.to_bp, { type: RES.IDLECMD, action: IDLE.TO_BP, index: 0 }); this.phase('end', m.to_ep, { type: RES.IDLECMD, action: IDLE.TO_EP, index: 0 });
+        this.phase('battle', m.to_bp, { type: RES.IDLECMD, action: IDLE.TO_BP, index: 0 }); this.phase('end', m.to_ep, { type: RES.IDLECMD, action: IDLE.TO_EP, index: 0 }, m.to_bp && state ? this.attackersNow(state, m).map((a) => state.players[this.board.me].mzone[a.seq].code) : null);
         if (!this.actions.size) { const next = m.to_bp ? 'battle' : 'end'; this.ui.phases[next].classList.add('suggest'); this.bar(m.to_bp ? 'Nothing else to do here. Go to the Battle Phase, or end your turn.' : 'Nothing left to do. End your turn.'); }
         else this.bar('Your move. Click a glowing card, or drag it.'); if (m.to_bp) this.offerLethal(m, state); break;
       }
       case MSG.SELECT_BATTLECMD: {
         m.attacks.forEach((c, i) => { act(c, 'Attack', { type: RES.BATTLECMD, action: BATTLE.ATTACK, index: i }); const k = keyOf(c.controller, c.location, c.sequence), list = this.actions.get(k), a = list.at(-1), go = a[1]; a[1] = () => { this.attacking = { seq: c.sequence }; go(); }; });
         m.chains.forEach((c, i) => act(c, describe(c.description) || 'Activate', { type: RES.BATTLECMD, action: BATTLE.CHAIN, index: i }, c.description));
-        this.phase('main2', m.to_m2, { type: RES.BATTLECMD, action: BATTLE.TO_M2, index: 0 }); this.phase('end', m.to_ep, { type: RES.BATTLECMD, action: BATTLE.TO_EP, index: 0 });
+        { const left = m.attacks.map((c) => c.code); this.phase('main2', m.to_m2, { type: RES.BATTLECMD, action: BATTLE.TO_M2, index: 0 }, left); this.phase('end', m.to_ep, { type: RES.BATTLECMD, action: BATTLE.TO_EP, index: 0 }, left); }
         if (!m.attacks.length) { const next = m.to_m2 ? 'main2' : 'end'; this.ui.phases[next].classList.add('suggest'); this.bar(m.chains.length ? 'No more attacks.' : `No more attacks. ${m.to_m2 ? 'Go to Main Phase 2, or end your turn.' : 'End your turn.'}`); }
         else this.bar('Choose a monster to attack with.'); if (m.attacks.length) this.offerLethal(m, state); break;
       }
@@ -297,7 +298,18 @@ export class Prompter {
       this.board.preview(el, text, kind);
     }
   }
-  phase(name, on, r) { const b = this.ui.phases[name]; b.disabled = !on; b.onclick = () => this.answer(r); }
+  /** warn: monsters that could still attack. Leaving the attacks behind asks first. */
+  phase(name, on, r, warn) {
+    const b = this.ui.phases[name]; b.disabled = !on;
+    b.onclick = () => {
+      if (!warn?.length || !this.warnAttack) return this.answer(r);
+      const names = warn.map((x) => `"${cardName(x)}"`).join(', ');
+      this.dialog(`${warn.length > 1 ? 'These monsters' : 'This monster'} can still attack: ${names}. ${name === 'main2' ? 'Leave the Battle Phase' : 'End your turn'} anyway?`, (box) => {
+        const row = h('div', 'row'), go = h('button', 'main', name === 'main2' ? 'Yes, leave' : 'Yes, end turn'), back = h('button', 'ghost', 'Go back');
+        go.onclick = () => this.answer(r); back.onclick = () => this.closeDialog(); row.append(go, back); box.append(row);
+      }, { peek: false }); this.ui.dialog.querySelector('.main')?.focus({ preventScroll: true });
+    };
+  }
   yesno(text, type, code, quote) {
     this.dialog(text, (b) => { if (quote) b.append(h('blockquote', 'focus', quote)); if (code) { const t = this.tile({ code }); t.classList.add('lone'); t.onclick = () => this.ui.zoom(code); b.append(t); } const row = h('div', 'row'); for (const [l, v, k] of [['Yes', true, 'main'], ['No', false, 'ghost']]) { const x = h('button', k, l); x.onclick = () => this.answer({ type, yes: v }); row.append(x); } b.append(row); });
     this.ui.dialog.querySelector('.main').focus({ preventScroll: true });

@@ -10,9 +10,9 @@ import { sound, setVolume } from './sound.js';
 
 const VERSION = 1; // both players need the same number
 const $ = (s, r = document) => r.querySelector(s);
-const h = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+const h = (tag, cls, text, kids) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined && text !== '') e.textContent = text; if (kids) e.append(...kids); return e; };
 const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem('duel.' + k)) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem('duel.' + k, JSON.stringify(v)); } catch { /* private window */ } } };
-const prefs = { name: '', deck: 'agniranga', foeDeck: 'blue-eyes', speed: 1, volume: 0.5, art: true, text: 17, auto: 'auto', place: false, lethal: 'button', ...store.get('prefs', {}) };
+const prefs = { name: '', deck: 'agniranga', foeDeck: 'blue-eyes', speed: 1, volume: 0.5, art: true, text: 17, auto: 'auto', place: false, lethal: 'button', warnAttack: true, ...store.get('prefs', {}) };
 const savePrefs = () => store.set('prefs', prefs);
 const decks = new Map(); // id -> { id, name, about, main, extra, own }
 const playerName = () => prefs.name.trim().slice(0, 20) || 'Player';
@@ -40,7 +40,8 @@ function setText(n) { prefs.text = Math.max(13, Math.min(32, n)); document.docum
 class DuelView {
   constructor(me, names, send, { onAgain, onLeave, replayable = true }) {
     names = names.map((n, i) => (i === me ? n : called(n)));
-    Object.assign(this, { me, names, send, onAgain, onLeave, replayable, queue: [], busy: false });
+    Object.assign(this, { me, names, send, onAgain, onLeave, replayable, queue: [], busy: false, stats: [0, 1].map(() => ({ dmg: 0, big: 0, act: 0, sum: 0 })), turns: 0 });
+    $('#chat').hidden = true;
     show('duel'); $('#result').classList.remove('open'); $('#log').replaceChildren(); $('#net').hidden = true; $('#chain').hidden = true;
     this.board = new Board($('#table'), me, {
       card: (o, e) => this.prompter.onCard(o, e), dbl: (o) => this.prompter.onDbl(o), canDrag: (o) => this.prompter.canDrag(o), dragStart: () => this.prompter.closeMenu(), drop: (o, z, t) => this.prompter.onDrop(o, z, t), pile: (c, l) => this.prompter.onPile(c, l), zone: (c, l, s) => this.prompter.onZone(c, l, s), look, zoom, toast, foe: names[1 - me],
@@ -50,7 +51,7 @@ class DuelView {
     this.board.speed = prefs.speed;
     const ph = { battle: $('#toBattle'), main2: $('#toMain2'), end: $('#toEnd') };
     this.prompter = new Prompter(this.board, { bar: $('#bar'), dialog: $('#dialog'), menu: $('#menu'), look, zoom, toast, phases: ph }, (r) => { this.waiting(true); send(r); });
-    this.prompter.mode = prefs.auto; this.prompter.autoPlace = prefs.place; this.prompter.lethal = prefs.lethal; this.prompter.clear();
+    this.prompter.mode = prefs.auto; this.prompter.autoPlace = prefs.place; this.prompter.lethal = prefs.lethal; this.prompter.warnAttack = prefs.warnAttack; this.prompter.clear();
     $('#nameMe').textContent = names[me]; $('#nameFoe').textContent = names[1 - me]; this.lp(0, 8000); this.lp(1, 8000); $('#turn').textContent = 'Get ready'; this.phase(0);
   }
   lp(c, n) { const b = $(c === this.me ? '#lpMe' : '#lpFoe'); $('b', b).textContent = n; $('i', b).style.width = Math.min(100, n / 80) + '%'; b.classList.toggle('low', n <= 2000); }
@@ -68,7 +69,7 @@ class DuelView {
     while (this.queue.length && !this.dead) {
       const u = this.queue.shift(); this.board.speed = this.queue.length > 3 || this.skip ? 0 : prefs.speed;
       for (const e of u.events) if (e.type === MSG.CHAINING) this.prompter.lastChain = e.code; else if (e.type === MSG.CHAIN_END) this.prompter.lastChain = 0;
-      this.prompter.note(u.events);
+      this.prompter.note(u.events); this.count(u);
       if (u.events.length) { this.prompter.closeMenu(); this.waiting(false); }
       await this.board.play(u.events); if (this.dead) return;
       if (u.state) { this.board.sync(u.state); this.phase(u.state.phase); }
@@ -76,16 +77,38 @@ class DuelView {
     }
     this.busy = false;
   }
+  /** Keep score for the summary at the end. */
+  count(u) {
+    if (u.state?.turn) this.turns = u.state.turn;
+    for (const e of u.events) {
+      if (e.type === MSG.DAMAGE) { const s = this.stats[1 - e.player]; if (s) { s.dmg += e.amount; s.big = Math.max(s.big, e.amount); } }
+      else if (e.type === MSG.CHAINING) { const s = this.stats[e.triggering_controller]; if (s) s.act++; }
+      else if (e.type === MSG.SUMMONING || e.type === MSG.SPSUMMONING) { const s = this.stats[e.controller]; if (s) s.sum++; }
+    }
+  }
+  summary() {
+    const row = (label, f) => h('tr', '', '', [h('th', '', label), ...[this.me, 1 - this.me].map((p) => h('td', '', String(f(this.stats[p]))))]);
+    return h('table', 'summary', '', [h('tr', '', '', [h('th', '', `${this.turns} turns`), h('th', '', 'You'), h('th', '', this.names[1 - this.me])]),
+      row('Damage dealt', (s) => s.dmg), row('Biggest hit', (s) => s.big), row('Monsters Summoned', (s) => s.sum), row('Effects used', (s) => s.act)]);
+  }
+  /** Quick chat in online duels: only these lines can be sent. */
+  chatFrom(name, i) { const t = CHAT[i]; if (!t) return; toast(`${name}: ${t}`); this.log(`${name}: “${t}”`); sound('click'); }
   finish(over) {
     const won = over.winner === this.me, draw = over.winner > 1; sound(won ? 'win' : 'lose');
     const why = typeof over.reason === 'number' ? STR.victory[over.reason] ?? '' : { surrender: won ? `${this.names[1 - this.me]} surrendered.` : 'You surrendered.', left: `${this.names[1 - this.me]} left.` }[over.reason] ?? '';
-    const r = $('#result'); r.className = 'open ' + (draw ? '' : won ? 'won' : 'lost'); $('h2', r).textContent = draw ? 'Draw' : won ? 'You win' : 'You lose'; $('p', r).textContent = why;
+    const r = $('#result'); r.className = 'open ' + (draw ? '' : won ? 'won' : 'lost'); $('h2', r).textContent = draw ? 'Draw' : won ? 'You win' : 'You lose'; $('p', r).textContent = why; $('.summary', r)?.remove(); $('p', r).after(this.summary());
     $('#again').hidden = !this.replayable; $('#again').disabled = false; $('#again').textContent = 'Play again'; $('#again').onclick = () => { $('#again').disabled = true; $('#again').textContent = 'Waiting for the other player'; this.onAgain(); }; $('#leave').onclick = () => this.onLeave(); $('#look').onclick = () => r.classList.remove('open');
   }
   destroy() { this.dead = true; this.prompter.clear(); this.board.destroy(); }
 }
 
 // ---------------------------------------------------------------- the engine, for whoever hosts the duel
+const CHAT = ['Hello!', 'Good luck!', 'Thinking…', 'Nice play!', 'Oops', 'Good game!'];
+/** Show the quick chat buttons for an online duel. send(i) sends line i. */
+function chatOn(view, send) {
+  let last = 0; const box = $('#chat'); box.hidden = false;
+  box.replaceChildren(...CHAT.map((t, i) => { const b = h('button', 'ghost', t); b.onclick = () => { if (Date.now() - last < 1500) return; last = Date.now(); send(i); view.log(`You: “${t}”`); }; return b; }));
+}
 class Engine {
   constructor(onUpdate) {
     this.n = 0; this.w = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
@@ -117,7 +140,7 @@ class HostSession {
     this.engine.start(list);
     await coinToss(0, this.foeName, this.me); if (this.closed) return;
     this.view = new DuelView(this.me, names, (r) => this.engine.respond(this.me, r), { onAgain: () => this.wantAgain('me'), onLeave: leave });
-    this.view.surrender = () => this.engine.surrender(this.me);
+    this.view.surrender = () => this.engine.surrender(this.me); if (this.link) chatOn(this.view, (i) => this.link.send({ t: 'chat', i }));
     const held = this.hold; this.hold = null; held.forEach((u) => this.view.update(u));
   }
   route(p, u) {
@@ -128,6 +151,7 @@ class HostSession {
     if (u.prompt) { const think = u.prompt.type === MSG.SELECT_CHAIN || u.prompt.type === MSG.SELECT_PLACE ? 60 : 420; const n = this.engine.n, r = this.bot.answer(u.prompt, u.state); const go = () => { if (this.closed || n !== this.engine.n) return; if (this.hold || this.view?.busy && prefs.speed) { setTimeout(go, 120); return; } this.engine.respond(p, r); }; setTimeout(go, think * prefs.speed); }
   }
   message(m) {
+    if (m.t === 'chat') { this.view?.chatFrom(this.foeName, m.i); return; }
     if (m.t === 'respond') this.engine.respond(1 - this.me, m.r); else if (m.t === 'surrender') this.engine.surrender(1 - this.me); else if (m.t === 'again') this.wantAgain('foe');
   }
   resume() { this.net(''); this.link.send({ t: 'start', seat: 1 - this.me, names: this.names, resume: true }); if (this.last) this.link.send({ t: 'update', u: { ...this.last, events: [] } }); }
@@ -143,9 +167,10 @@ class GuestSession {
       this.view?.destroy(); this.hold = []; m.names[m.seat] = playerName(); this.names = m.names; this.me = m.seat;
       if (!m.resume) await coinToss(0, called(m.names[1 - m.seat]), m.seat); if (this.closed) return;
       this.view = new DuelView(m.seat, m.names, (r) => { if (!this.link.send({ t: 'respond', r })) toast('Not connected. Your choice will be asked again when you are back.'); }, { onAgain: () => this.link.send({ t: 'again' }), onLeave: leave });
-      this.view.surrender = () => this.link.send({ t: 'surrender' });
+      this.view.surrender = () => this.link.send({ t: 'surrender' }); chatOn(this.view, (i) => this.link.send({ t: 'chat', i }));
       const held = this.hold; this.hold = null; held.forEach((u) => this.view.update(u));
     } else if (m.t === 'update') { if (this.hold) this.hold.push(m.u); else this.view?.update(m.u); }
+    else if (m.t === 'chat') this.view?.chatFrom(this.names[1 - this.me], m.i);
   }
   net(text) { $('#net').hidden = !text; $('#net').textContent = text; }
   close() { this.closed = true; this.view?.destroy(); this.link.close(); }
@@ -238,7 +263,7 @@ function wire() {
   $('#surrender').onclick = () => { if ($('#result').classList.contains('won') || $('#result').classList.contains('lost')) { leave(); return; } if (confirm('Give up this duel?')) session?.view?.surrender(); };
   $('#respond').onchange = (e) => { prefs.auto = e.target.value; savePrefs(); if (session?.view) session.view.prompter.mode = prefs.auto; }; $('#respond').value = prefs.auto;
   const bind = (id, key, conv, fn) => { const e = $(id); if (e.type === 'checkbox') e.checked = prefs[key]; else e.value = prefs[key]; e.onchange = () => { prefs[key] = conv(e); savePrefs(); fn?.(); }; };
-  bind('#speed', 'speed', (e) => Number(e.value)); bind('#volume', 'volume', (e) => Number(e.value), () => { setVolume(prefs.volume); sound('activate'); }); bind('#art', 'art', (e) => e.checked, () => { setOfficialArt(prefs.art); forgetFaces(); toast('This applies to cards drawn from now on.'); }); bind('#lethal', 'lethal', (e) => e.value, () => { if (session?.view) session.view.prompter.lethal = prefs.lethal; }); bind('#autoPlace', 'place', (e) => e.checked, () => { if (session?.view) session.view.prompter.autoPlace = prefs.place; });
+  bind('#speed', 'speed', (e) => Number(e.value)); bind('#volume', 'volume', (e) => Number(e.value), () => { setVolume(prefs.volume); sound('activate'); }); bind('#art', 'art', (e) => e.checked, () => { setOfficialArt(prefs.art); forgetFaces(); toast('This applies to cards drawn from now on.'); }); bind('#lethal', 'lethal', (e) => e.value, () => { if (session?.view) session.view.prompter.lethal = prefs.lethal; }); bind('#warnAttack', 'warnAttack', (e) => e.checked, () => { if (session?.view) session.view.prompter.warnAttack = prefs.warnAttack; }); bind('#autoPlace', 'place', (e) => e.checked, () => { if (session?.view) session.view.prompter.autoPlace = prefs.place; });
   $('#howto').onclick = () => $('#guide').showModal(); $('#closeGuide').onclick = () => $('#guide').close(); if (!store.get('seenGuide', false)) { store.set('seenGuide', true); setTimeout(() => $('#guide').showModal(), 400); }
   for (const b of document.querySelectorAll('[data-settings]')) b.onclick = () => $('#settings').showModal(); $('#closeSettings').onclick = () => $('#settings').close();
   $('#skip').onclick = skipAnimations; $('#keys').onclick = () => $('#keyhelp').showModal(); $('#closeKeys').onclick = () => $('#keyhelp').close();

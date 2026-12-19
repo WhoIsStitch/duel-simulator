@@ -57,7 +57,7 @@
   </div>
   <aside class="side"><div class="panel phases"><div class="line"><b id="turn"></b><span id="phase"></span></div><button id="toBattle" disabled title="B">Battle Phase</button><button id="toMain2" disabled title="M">Main Phase 2</button><button id="toEnd" disabled title="E">End turn</button><button id="skip" class="ghost" title="Skip animations (S)">Skip ⏩</button>
       <label class="field">Ask me to respond<select id="respond"><option value="auto">When it matters</option><option value="all">Every chance</option><option value="off">Never</option></select></label></div>
-    <div class="panel logbox"><h2>Duel log</h2><div id="log"></div></div><div class="row tools"><button class="ghost" data-settings>Settings</button><button id="keys" class="ghost" title="Keyboard shortcuts (?)">Keys</button><button id="fullscreen" class="ghost">Full screen</button><button id="surrender" class="ghost">Leave duel</button></div></aside>
+    <div id="chat" class="chat" hidden aria-label="Quick chat"></div><div class="panel logbox"><h2>Duel log</h2><div id="log"></div></div><div class="row tools"><button class="ghost" data-settings>Settings</button><button id="keys" class="ghost" title="Keyboard shortcuts (?)">Keys</button><button id="fullscreen" class="ghost">Full screen</button><button id="surrender" class="ghost">Leave duel</button></div></aside>
   <div id="result"><div class="panel"><h2></h2><p></p><div class="row"><button id="again" class="main">Play again</button><button id="look">See the table</button><button id="leave" class="ghost">Home</button></div></div></div>
 </section>
 </main>
@@ -68,6 +68,7 @@
   <label class="field">Animations<select id="speed"><option value="1">Normal</option><option value="0.55">Fast</option><option value="0">Off</option></select></label>
   <label class="field">Sound<select id="volume"><option value="0">Off</option><option value="0.25">Quiet</option><option value="0.5">Normal</option><option value="1">Loud</option></select></label>
   <label class="field">When I can win this turn<select id="lethal"><option value="button">Offer to attack for game</option><option value="auto">Attack for game for me</option><option value="off">Do nothing</option></select></label>
+  <label class="check"><input type="checkbox" id="warnAttack"> Ask before I skip attacks I could still make</label>
   <label class="check"><input id="autoPlace" type="checkbox"> Choose zones on my side for me</label>
   <label class="check"><input id="art" type="checkbox"> Show official card pictures (loaded from ygoprodeck.com)</label>
   <button id="closeSettings" class="main">Done</button></dialog>

@@ -77,6 +77,9 @@ mark.focus { background:#ffc24b33; color:inherit; border-radius:4px; box-shadow:
 .phases button.suggest:not(:disabled) { background:var(--gold); color:#2b1405; font-weight:650; animation:pulse .9s infinite alternate; }
 .guide { margin:0; padding-left:1.3rem; display:grid; gap:.55rem; } dialog#guide { width:min(560px,94vw); }
 
+.chat { display:flex; flex-wrap:wrap; gap:.3rem; } .chat button { font-size:.78rem; padding:.25rem .55rem; }
+table.summary { border-collapse:collapse; margin:.2rem auto .6rem; font-size:.95rem; } .summary th,.summary td { padding:.25rem .8rem; text-align:right; border-bottom:1px solid #ffffff1c; } .summary th:first-child { text-align:left; color:var(--soft); font-weight:500; } .summary tr:first-child th { color:var(--gold); font-family:var(--slab); }
+
 /* controls */
 .bar.lethal { border-color:#ff6a50; box-shadow:0 0 0 4px #ff6a5040,0 8px 26px #000a; } .bar.lethal button.main { background:#ff6a50; border-color:#ff6a50; color:#2b0703; }
 .card.hand .inner { will-change:transform; } @media (hover:hover) { .card.hand:not(.drag):hover { z-index:55; } .card.hand:not(.drag):hover .inner { transform:translateY(-22px) scale(1.12); transition:transform .12s; } .card.hand.down:not(.drag):hover .inner { transform:translateY(-22px) scale(1.12) rotateY(180deg); } }

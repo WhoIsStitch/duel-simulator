@@ -24,6 +24,9 @@ To practise alone, press **Play the bot**. It knows the rules but isn't good at 
 - **Attack preview:** when you choose what to attack, each target shows what would happen, for example "Destroys it · 500 damage".
 - **Chain list:** when effects stack up, a list at the top left shows the chain. The top one happens first.
 - **What next?** When you have nothing left to do, the next step's button glows.
+- **Missed attacks:** if you try to end your turn while your monsters could still attack, it asks first. You can turn this off in **Settings**.
+- **Quick chat:** in online duels, buttons under the board send short lines such as "Good game!".
+- **Duel summary:** the end screen shows the turns played, damage dealt, the biggest hit, and how many monsters and effects each player used.
 - **How to play:** a short guide opens the first time, and any time from the home page.
 - **Attack for game:** when your monsters can win this turn, the simulator offers to make the attacks for you. In **Settings** you can have it just do it, or turn it off. If your opponent stops an attack and the win is gone, it hands control back to you. It never counts on a face-down monster.
 - **A− and A+** change the text size.
