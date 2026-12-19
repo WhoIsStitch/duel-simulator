@@ -1,0 +1,1 @@
+{"type":"module","private":true,"name":"duel-simulator","license":"AGPL-3.0-or-later","scripts":{"test":"node test/cards.test.mjs && node test/duels.mjs 12"}}

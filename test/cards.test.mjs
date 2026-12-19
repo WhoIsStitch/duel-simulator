@@ -1,0 +1,358 @@
+// Plays out every Agniranga effect on the real rules engine and checks the result.
+import { newHost, code, name, cards } from './lib.mjs';
+import { LOC, POS, MSG, RES, IDLE, BATTLE, F, freePlaces } from '../js/const.js';
+
+const A = (n) => 'Agniranga ' + n;
+const FILL = 'Blue-Eyes White Dragon';
+let pass = 0; const fails = [];
+
+class Table {
+  // place: [player, 'Card name', LOC, sequence, position]
+  constructor(place, opts = {}) {
+    this.log = []; this.state = [null, null]; this.prompt = null; this.wish = []; this.refuse = new Set(opts.refuse ?? []); this.col = opts.col ?? []; this.chain = [];
+    const filler = { main: [...Array(20).fill(code(FILL)), ...(opts.deck ?? []).map(code)], extra: (opts.extra ?? []).map(code) };
+    this.h = newHost({
+      decks: [filler, { main: [...Array(20).fill(code(FILL)), ...(opts.deck2 ?? []).map(code)], extra: (opts.extra2 ?? []).map(code) }], seed: [7, 7, 7, 7], hand: 0, noShuffle: true,
+      onUpdate: (p, u) => { this.state[p] = u.state ?? this.state[p]; if (p === 0) this.log.push(...u.events); if (u.prompt) this.prompt = u.prompt; },
+    });
+    for (const [p, n, location, sequence = 0, position = POS.FACEUP_ATTACK] of place) this.h.lib.duelNewCard(this.h.duel, { team: p, duelist: 0, code: code(n), controller: p, location, sequence, position });
+    this.h.start();
+    this.settle();
+  }
+  get s() { return this.state[0]; }
+  send(r) { const p = this.prompt; this.prompt = null; if (!this.h.respond(p.player, r)) throw new Error('reply refused'); if (this.prompt?.retry) throw new Error('the engine rejected a reply to question ' + p.type); }
+  // answer follow-up questions until somebody has to make a main decision
+  settle(stopChain) {
+    for (let i = 0; i < 300 && this.prompt && !this.h.over; i++) {
+      const m = this.prompt;
+      if (m.type === MSG.SELECT_IDLECMD || m.type === MSG.SELECT_BATTLECMD) return;
+      this.send(this.reply(m));
+    }
+  }
+  want(list) { for (const w of this.wish) { const i = list.findIndex((c) => name(c.code) === w); if (i >= 0) { this.wish.splice(this.wish.indexOf(w), 1); return i; } } return -1; }
+  reply(m) {
+    switch (m.type) {
+      case MSG.SELECT_CHAIN: {
+        // a chain wish is 'Name' or 'Name#1' for the effect with prompt text 1
+        const hit = (c) => this.chain.findIndex((w) => w === name(c.code) || w === `${name(c.code)}#${c.description % 1048576}`);
+        const i = m.selects.findIndex((c) => hit(c) >= 0);
+        if (i >= 0) { this.chain.splice(hit(m.selects[i]), 1); return { type: RES.CHAIN, index: i }; }
+        const own = m.selects.findIndex((c) => m.spe_count === 0x7f && !this.refuse.has(name(c.code)));
+        return { type: RES.CHAIN, index: m.forced ? 0 : own >= 0 ? own : null };
+      }
+      case MSG.SELECT_EFFECTYN: return { type: RES.EFFECTYN, yes: !this.refuse.has(name(m.code)) };
+      case MSG.SELECT_YESNO: return { type: RES.YESNO, yes: true };
+      case MSG.SELECT_OPTION: return { type: RES.OPTION, index: this.option ?? 0 };
+      case MSG.SELECT_CARD: { const i = this.want(m.selects); this.offered = m.selects.map((c) => name(c.code)); const rest = [...m.selects.keys()].filter((x) => x !== i); return { type: RES.CARD, indicies: i >= 0 ? [i, ...rest.slice(0, m.min - 1)] : rest.slice(0, m.min) }; }
+      case MSG.SELECT_UNSELECT_CARD: { if (m.can_finish) return { type: RES.UNSELECT, index: null }; const i = this.want(m.select_cards); return { type: RES.UNSELECT, index: Math.max(0, i) }; }
+      case MSG.SELECT_PLACE: { const f = freePlaces(m.field_mask, m.player); this.places = f; const c = this.col.shift(); return { type: RES.PLACE, places: [f.find((x) => x.sequence === c) ?? f[0]] }; }
+      case MSG.SELECT_POSITION: return { type: RES.POSITION, position: m.positions & 1 ? 1 : m.positions & 4 ? 4 : 8 };
+      case MSG.SORT_CARD: case MSG.SORT_CHAIN: return { type: RES.SORT, order: null };
+      case MSG.ANNOUNCE_NUMBER: return { type: RES.NUMBER, value: this.number ?? m.options.length - 1 };
+      default: throw new Error('test cannot answer ' + m.type);
+    }
+  }
+  has(kind, n, desc) { const m = this.prompt; return (m?.[kind] ?? []).findIndex((c) => name(c.code) === n && (desc === undefined || c.description % 1048576 === desc)); }
+  act(action, kind, n, opts = {}) {
+    const i = this.has(kind, n, opts.desc);
+    if (i < 0) throw new Error(`${n} cannot do "${kind}" here`);
+    this.wish = [...(opts.pick ?? [])]; this.col = [...(opts.col ?? this.col)]; this.option = opts.option; this.chain = [...(opts.chain ?? [])];
+    this.send({ type: RES.IDLECMD, action, index: i });
+    this.settle();
+  }
+  summon(n, o) { this.act(IDLE.SUMMON, 'summons', n, o); }
+  synchro(n, o) { this.act(IDLE.SPSUMMON, 'special_summons', n, o); }
+  use(n, o) { this.act(IDLE.ACTIVATE, 'activates', n, o); }
+  end(o = {}) { this.wish = [...(o.pick ?? [])]; this.chain = [...(o.chain ?? [])]; this.send({ type: RES.IDLECMD, action: IDLE.TO_EP, index: 0 }); this.settle(); }
+  battle() { this.send({ type: RES.IDLECMD, action: IDLE.TO_BP, index: 0 }); this.settle(); }
+  attack(o = {}) { this.chain = [...(o.chain ?? [])]; this.wish = [...(o.pick ?? [])]; this.send({ type: RES.BATTLECMD, action: BATTLE.ATTACK, index: 0 }); this.settle(); }
+  zone(p, z) { return this.h.over ? [] : this.h.snapshot(p).players[p][z].map((c) => (c ? name(c.code) : null)); }
+  hand(p) { return this.zone(p, 'hand'); }
+  m(p) { return this.zone(p, 'mzone'); } st(p) { return this.zone(p, 'szone'); } gy(p) { return this.zone(p, 'grave'); } rm(p) { return this.zone(p, 'removed'); }
+}
+const inc = (list, n) => list.includes(n);
+function test(title, fn) {
+  try { const bad = fn(); if (bad) throw new Error(bad); pass++; console.log('  ok   ' + title); } catch (e) { fails.push(title); console.log('  FAIL ' + title + ' -> ' + e.message); }
+}
+const check = (pairs) => pairs.filter(([ok]) => !ok).map((x) => x[1]).join('; ');
+const H = LOC.HAND, M = LOC.MZONE, S = LOC.SZONE, G = LOC.GRAVE;
+
+test('Spark finds a Spell/Trap, then only Synchros can come from the Extra Deck', () => {
+  const t = new Table([[0, A('Pawn Spark'), H], [0, 'Snake-Eye Ash', M, 2]], { deck: [A('Raja'), A('Gambit')], extra: ['Linkuriboh', A('Turaga')] });
+  const before = t.has('special_summons', 'Linkuriboh') >= 0;
+  t.summon(A('Pawn Spark'), { pick: [A('Raja')] });
+  return check([[before, 'Linkuriboh should be possible before'], [inc(t.hand(0), A('Raja')), 'Raja not added'], [t.has('special_summons', 'Linkuriboh') < 0, 'lock did not stop a Link Monster']]);
+});
+test('Wick Summons another Pawn from the Deck, never a second Wick', () => {
+  const t = new Table([[0, A('Pawn Wick'), H]], { deck: [A('Pawn Wick'), A('Pawn Spark'), A('Raja')] });
+  t.summon(A('Pawn Wick'), { pick: [A('Pawn Spark')] });
+  return check([[inc(t.m(0), A('Pawn Spark')), 'Spark missing'], [t.m(0).filter((x) => x === A('Pawn Wick')).length === 1, 'second Wick'], [inc(t.hand(0), A('Raja')), 'Spark did not trigger']]);
+});
+test('Ember returns an Agniranga monster from the GY to the hand', () => {
+  const t = new Table([[0, A('Pawn Ember'), H], [0, A('Rani'), G]]);
+  t.summon(A('Pawn Ember'));
+  return check([[inc(t.hand(0), A('Rani')), 'Rani not returned']]);
+});
+test('Raja: search, step in, and the Pawn belongs to them now', () => {
+  const t = new Table([[0, A('Raja'), H], [0, A('Pawn Spark'), M, 2]], { deck: [A('Rani')], refuse: [] });
+  t.use(A('Raja'), { pick: [A('Rani')] });
+  const found = inc(t.hand(0), A('Rani'));
+  t.use(A('Raja'), { col: [3] });
+  return check([[found, 'no search'], [t.m(1)[3] === A('Pawn Spark'), 'Spark is not in their column 3: ' + t.m(1)], [!inc(t.m(0), A('Pawn Spark')), 'Spark still ours'], [t.has('activates', A('Raja')) < 0, 'step 1 usable twice']]);
+});
+test('Raja: a second copy does not search again in the same turn', () => {
+  const t = new Table([[0, A('Raja'), H], [0, A('Raja'), H]], { deck: [A('Rani'), A('Rani')] });
+  t.use(A('Raja')); t.use(A('Raja'));
+  return check([[t.hand(0).filter((x) => x === A('Rani')).length === 1, 'searched twice: ' + t.hand(0)]]);
+});
+test('Raja: in the Standby Phase the Pawn drops back and captures the card in its column', () => {
+  const t = new Table([[0, A('Raja'), S, 5], [0, A('Pawn Spark'), M, 2], [1, 'Mirror Force', S, 1, POS.FACEDOWN_DEFENSE]]);
+  t.use(A('Raja'), { col: [1] });
+  t.end();
+  return check([[t.st(1)[1] === A('Pawn Spark'), 'Spark not in their back row: ' + t.st(1)], [inc(t.gy(1), 'Mirror Force'), 'Mirror Force not captured'], [!inc(t.m(1), A('Pawn Spark')), 'still a monster']]);
+});
+test('Raja: a Summon on their turn promotes the Pawn, and Spark draws', () => {
+  const t = new Table([[0, A('Raja'), S, 5], [0, A('Pawn Spark'), M, 2], [1, 'Mystical Elf', H]], { extra: [A('Vimana'), A('Maharani')] });
+  t.use(A('Raja'), { col: [1] }); t.end();
+  const hand = t.hand(0).length;
+  t.offered = null; t.summon('Mystical Elf', { pick: [A('Pawn Spark'), A('Vimana')] });
+  return check([[inc(t.m(0), A('Vimana')), 'no Vimana'], [t.hand(0).length === hand + 1, 'Spark did not draw'], [t.rm(1).length === 1, 'Vimana did not banish'], [!inc(t.m(0), A('Maharani')), 'Maharani came out']]);
+});
+test('Raja never promotes into Maharani', () => {
+  const t = new Table([[0, A('Raja'), S, 5], [0, A('Pawn Spark'), M, 2], [1, 'Mystical Elf', H]], { extra: [A('Maharani')] });
+  t.use(A('Raja'), { col: [1] }); t.end(); t.summon('Mystical Elf');
+  return check([[!inc(t.m(0), A('Maharani')), 'Maharani was Summoned'], [t.st(1)[1] === A('Pawn Spark'), 'the Pawn was spent']]);
+});
+test('Wick, when it finishes, finds a Pawn', () => {
+  const t = new Table([[0, A('Promotion'), H], [0, A('Ashva'), H], [0, A('Pawn Wick'), M, 2]], { extra: [A('Airavata')], deck: [A('Pawn Soot')] });
+  t.use(A('Ashva'), {}); t.use(A('Promotion'));
+  return check([[inc(t.m(0), A('Airavata')), 'no Airavata'], [inc(t.hand(0), A('Pawn Soot')), 'no search: ' + t.hand(0)]]);
+});
+test('Ember, when it finishes, revives a Level 4 or lower monster', () => {
+  const t = new Table([[0, A('Promotion'), H], [0, A('Ashva'), H], [0, A('Pawn Ember'), M, 2], [0, A('Gaja'), G], [0, A('Rani'), G]], { extra: [A('Airavata')] });
+  t.use(A('Ashva')); t.use(A('Promotion'));
+  return check([[inc(t.m(0), A('Gaja')), 'Gaja not revived'], [!inc(t.m(0), A('Rani')), 'Rani is Level 7']]);
+});
+test('Soot Summons itself to their field on their turn', () => {
+  const t = new Table([[0, A('Pawn Soot'), H], [1, 'Mystical Elf', H]]);
+  t.end(); t.summon('Mystical Elf', { chain: [A('Pawn Soot')] });
+  const s = t.h.snapshot(0).players[1].mzone.find((c) => c && name(c.code) === A('Pawn Soot'));
+  return check([[!!s, 'Soot is not on their field'], [s?.position === POS.FACEUP_DEFENSE, 'not in Defense Position'], [s?.owner === 0, 'wrong owner']]);
+});
+test('Soot, when it finishes, negates a face-up card', () => {
+  const t = new Table([[0, A('Promotion'), H], [0, A('Ashva'), H], [0, A('Pawn Soot'), M, 2], [1, 'Jinzo', M, 2]], { extra: [A('Maharani')] });
+  t.use(A('Ashva')); t.use(A('Promotion'), { pick: [A('Pawn Soot'), A('Maharani'), 'Jinzo'] });
+  return check([[t.h.snapshot(0).players[1].mzone[2]?.disabled, 'Jinzo is not negated']]);
+});
+test('Rani: free Summon with only Agniranga monsters, and not with others', () => {
+  const t = new Table([[0, A('Rani'), H], [0, A('Pawn Spark'), M, 2]], { deck: [A('Pawn Soot')] });
+  const u = new Table([[0, A('Rani'), H], [0, 'Mystical Elf', M, 2]]);
+  t.use(A('Rani'));
+  return check([[inc(t.m(0), A('Rani')), 'not Summoned'], [inc(t.hand(0), A('Pawn Soot')), 'no search'], [u.has('activates', A('Rani')) < 0, 'usable next to Mystical Elf']]);
+});
+test('Rani calls a Pawn back from their field', () => {
+  const t = new Table([[0, A('Raja'), S, 5], [0, A('Rani'), H], [0, A('Pawn Spark'), M, 2]], { deck: [A('Pawn Soot')] });
+  t.use(A('Raja')); t.use(A('Rani'), { option: 1 });
+  return check([[inc(t.hand(0), A('Pawn Spark')), 'Spark not returned: ' + t.hand(0)]]);
+});
+test('Synchro Summon Maharani with Wick + Rani, then equip their monster', () => {
+  const t = new Table([[0, A('Pawn Wick'), M, 1], [0, A('Rani'), M, 2], [1, 'Jinzo', M, 2]], { extra: [A('Maharani')] });
+  t.synchro(A('Maharani'));
+  const made = inc(t.m(0), A('Maharani'));
+  t.use(A('Maharani'));
+  return check([[made, 'not Summoned'], [inc(t.st(0), 'Jinzo'), 'Jinzo not equipped'], [!inc(t.m(1), 'Jinzo'), 'Jinzo still theirs']]);
+});
+test('Maharani needs Agniranga materials', () => {
+  const t = new Table([[0, A('Pawn Wick'), M, 1], [0, 'Dark Magician', M, 2]], { extra: [A('Maharani'), 'Crimson Blader'] });
+  return check([[t.has('special_summons', A('Maharani')) < 0, 'allowed with Dark Magician'], [t.has('special_summons', 'Crimson Blader') >= 0, 'Crimson Blader should be possible']]);
+});
+test('Maharani spends a Pawn on either row of their field to negate', () => {
+  const t = new Table([[0, A('Raja'), S, 5], [0, A('Maharani'), M, 2], [0, A('Pawn Spark'), M, 1], [1, 'Dark Hole', H]], { refuse: [A('Raja')] });
+  t.use(A('Raja'), { desc: 1 }); t.end();
+  t.use('Dark Hole', { chain: [A('Maharani') + '#1'] });
+  return check([[inc(t.m(0), A('Maharani')), 'Maharani was destroyed'], [inc(t.gy(0), A('Pawn Spark')), 'the Pawn was not spent']]);
+});
+test('Maharani turns back into Rani when the opponent removes her', () => {
+  const t = new Table([[0, A('Pawn Wick'), M, 1], [0, A('Rani'), M, 2], [1, 'Dark Hole', H]], { extra: [A('Maharani')] });
+  t.synchro(A('Maharani')); t.end(); t.use('Dark Hole');
+  return check([[inc(t.gy(0), A('Maharani')), 'Maharani survived'], [inc(t.m(0), A('Rani')), 'no Rani: ' + t.m(0)]]);
+});
+test('Ashva needs a Pawn, then jumps it straight to their back row', () => {
+  const t = new Table([[0, A('Ashva'), H], [0, A('Pawn Spark'), M, 2]]), u = new Table([[0, A('Ashva'), H]]);
+  t.use(A('Ashva'), { col: [4, 3] });
+  return check([[inc(t.m(0), A('Ashva')), 'not Summoned'], [t.st(1).includes(A('Pawn Spark')), 'Spark did not jump'], [u.has('activates', A('Ashva')) < 0, 'usable with no Pawn']]);
+});
+test('Gaja destroys a card next to a Pawn, and only there', () => {
+  const t = new Table([[0, A('Raja'), S, 5], [0, A('Gaja'), H], [0, A('Pawn Spark'), M, 2], [1, 'Jinzo', M, 2], [1, 'Dark Magician', M, 4]]);
+  t.use(A('Raja'), { col: [1] }); t.use(A('Gaja'));
+  return check([[inc(t.gy(1), 'Jinzo'), 'Jinzo not destroyed'], [inc(t.m(1), 'Dark Magician'), 'hit the wrong column'], [!t.offered?.includes('Dark Magician'), 'could target column 4']]);
+});
+test('Ratha protects Raja from being targeted or destroyed', () => {
+  const t = new Table([[0, A('Raja'), S, 5], [0, A('Ratha'), H], [1, 'Mystical Space Typhoon', H], [1, "Harpie's Feather Duster", H], [1, 'Swords of Revealing Light', S, 0]]);
+  t.use(A('Ratha')); t.end();
+  t.use('Mystical Space Typhoon'); const offered = t.offered;
+  t.use("Harpie's Feather Duster");
+  return check([[!offered.includes(A('Raja')), 'Raja could be targeted'], [t.st(0)[5] === A('Raja'), 'Raja was destroyed']]);
+});
+test('Ratha returns Raja when used as Synchro Material', () => {
+  const t = new Table([[0, A('Ratha'), M, 1], [0, A('Pawn Spark'), M, 2], [0, A('Raja'), G]], { extra: [A('Vimana')] });
+  t.synchro(A('Vimana'));
+  return check([[inc(t.hand(0), A('Raja')), 'Raja not added']]);
+});
+test('Turaga bounces a card, then jumps a Pawn', () => {
+  const t = new Table([[0, A('Ashva'), M, 1], [0, A('Pawn Spark'), M, 2], [0, A('Pawn Wick'), M, 3], [1, 'Jinzo', M, 2]], { extra: [A('Turaga')] });
+  t.synchro(A('Turaga'), { pick: [A('Pawn Wick'), A('Ashva'), 'Jinzo'] });
+  const bounced = inc(t.hand(1), 'Jinzo');
+  t.use(A('Turaga'));
+  return check([[bounced, 'Jinzo not returned'], [t.st(1).some((x) => x?.startsWith(A('Pawn'))), 'no jump']]);
+});
+test('Turaga can revive a Pawn instead', () => {
+  const t = new Table([[0, A('Ashva'), M, 1], [0, A('Pawn Wick'), M, 3], [0, A('Pawn Soot'), G], [1, 'Jinzo', M, 2]], { extra: [A('Turaga')] });
+  t.synchro(A('Turaga'), { pick: [A('Pawn Wick'), A('Ashva'), A('Pawn Soot')] });
+  return check([[inc(t.m(0), A('Pawn Soot')), 'Soot not revived'], [inc(t.m(1), 'Jinzo'), 'Jinzo also left']]);
+});
+test('Airavata negates and destroys a Spell', () => {
+  const t = new Table([[0, A('Airavata'), M, 2], [1, 'Pot of Greed', H]]);
+  t.end(); const before = t.hand(1).length;
+  t.use('Pot of Greed', { chain: [A('Airavata')] });
+  return check([[t.hand(1).length === before - 1, 'Pot of Greed still drew']]);
+});
+test('Airavata recovers a Spell/Trap when sent to the GY', () => {
+  const t = new Table([[0, A('Airavata'), M, 2], [0, A('Gambit'), G], [1, 'Dark Hole', H]], { refuse: [] });
+  t.end(); t.refuse.add(A('Airavata')); t.refuse.delete(A('Airavata')); t.use('Dark Hole');
+  return check([[inc(t.gy(0), A('Airavata')), 'survived'], [inc(t.hand(0), A('Gambit')), 'Gambit not added']]);
+});
+test('Vimana stops monsters in the same column as a back-row Pawn from using effects', () => {
+  const t = new Table([[0, A('Ashva'), H], [0, A('Vimana'), M, 4], [0, A('Pawn Spark'), M, 2], [1, 'Cyber-Stein', M, 2], [1, 'Cyber-Stein', M, 4]], { extra2: ['Blue-Eyes Ultimate Dragon'] });
+  t.use(A('Ashva'), { col: [2, 2] }); const row = t.st(1); t.end();
+  const seqs = t.prompt.activates.filter((c) => name(c.code) === 'Cyber-Stein').map((c) => c.sequence);
+  return check([[row[2] === A('Pawn Spark'), 'setup: ' + row], [!seqs.includes(2), 'the locked Cyber-Stein can act'], [seqs.includes(4), 'the free Cyber-Stein cannot act']]);
+});
+test('Promotion can crown Maharani, and it counts as a Synchro Summon', () => {
+  const t = new Table([[0, A('Ashva'), H], [0, A('Promotion'), H], [0, A('Pawn Spark'), M, 2], [1, 'Dark Hole', H]], { extra: [A('Maharani')], deck: [A('Rani')] });
+  t.use(A('Ashva')); t.use(A('Promotion'));
+  const up = inc(t.m(0), A('Maharani')); t.end(); t.use('Dark Hole');
+  return check([[up, 'no Maharani'], [inc(t.m(0), A('Rani')), 'not treated as a Synchro Summon']]);
+});
+test('Promotion in the GY steps a Pawn back', () => {
+  const t = new Table([[0, A('Raja'), S, 5], [0, A('Promotion'), G], [0, A('Pawn Spark'), M, 2], [1, 'Mirror Force', S, 1, POS.FACEDOWN_DEFENSE]]);
+  t.use(A('Raja'), { col: [1] }); t.use(A('Promotion'));
+  return check([[t.st(1)[1] === A('Pawn Spark'), 'not in the back row'], [inc(t.gy(1), 'Mirror Force'), 'no capture'], [inc(t.rm(0), A('Promotion')), 'Promotion not banished']]);
+});
+test('Castling finds Raja in the Deck and brings Ratha', () => {
+  const t = new Table([[0, A('Castling'), H], [0, A('Ratha'), G]], { deck: [A('Raja')] });
+  t.use(A('Castling'));
+  return check([[t.st(0)[5] === A('Raja'), 'no Raja'], [inc(t.m(0), A('Ratha')), 'no Ratha']]);
+});
+test('Castling in the GY saves Raja once', () => {
+  const t = new Table([[0, A('Raja'), S, 5], [0, A('Castling'), G], [1, "Harpie's Feather Duster", H]]);
+  t.end(); t.use("Harpie's Feather Duster");
+  return check([[t.st(0)[5] === A('Raja'), 'Raja was destroyed'], [inc(t.rm(0), A('Castling')), 'Castling not banished']]);
+});
+test('Gambit trades a Pawn for any card, and gets it back later', () => {
+  const t = new Table([[0, A('Gambit'), S, 0, POS.FACEDOWN_DEFENSE], [0, A('Pawn Soot'), M, 2], [1, 'Jinzo', H], [1, 'Dark Magician', M, 2]]);
+  t.use(A('Gambit'), { pick: [A('Pawn Soot'), 'Dark Magician'] });
+  const gone = inc(t.rm(1), 'Dark Magician'), sameTurn = t.has('activates', A('Gambit')) >= 0;
+  t.end(); t.end(); t.use(A('Gambit'));
+  return check([[gone, 'Dark Magician not banished'], [!sameTurn, 'GY effect usable the same turn'], [inc(t.hand(0), A('Pawn Soot')), 'Pawn not returned']]);
+});
+test('Only the owner can use a Pawn as material', () => {
+  const t = new Table([[0, A('Raja'), S, 5], [0, A('Pawn Spark'), M, 2], [1, 'Dark Magician', M, 2]], { refuse: [A('Raja')], extra2: ['Crimson Blader', 'Linkuriboh'] });
+  t.use(A('Raja'), { desc: 1 }); t.end();
+  return check([[inc(t.m(1), A('Pawn Spark')), 'setup'], [t.has('special_summons', 'Crimson Blader') < 0, 'they can Synchro with it'], [t.has('special_summons', 'Linkuriboh') < 0, 'they can Link with it']]);
+});
+test('Snake-Eye Ash finds a Pawn, and Flamberge Dragon revives two', () => {
+  const t = new Table([[0, 'Snake-Eye Ash', H], [0, 'Snake-Eyes Flamberge Dragon', S, 0], [0, A('Pawn Wick'), G], [0, A('Pawn Ember'), G], [1, 'Dark Hole', H], [0, 'Snake-Eyes Flamberge Dragon', M, 3]], { deck: [A('Pawn Soot')] });
+  t.summon('Snake-Eye Ash', { pick: [A('Pawn Soot')] }); const found = inc(t.hand(0), A('Pawn Soot'));
+  t.end(); t.use('Dark Hole', { pick: [A('Pawn Wick')] });
+  return check([[found, 'Ash did not find Soot'], [t.m(0).filter(Boolean).length === 2 && inc(t.m(0), A('Pawn Wick')), 'not revived: ' + t.m(0)]]);
+});
+
+// ---------------------------------------------------------------- Boogie Down
+const B = (n) => 'Boogie Down ' + n, TOK = 'Boogie Token';
+const tokens = (t, p) => t.m(p).filter((x) => x === TOK).length;
+test('Mr. Dance finds DJ KCool, then only Boogie Down can come from the Extra Deck', () => {
+  const t = new Table([[0, B('with Mr. Dance'), H], [0, 'Snake-Eye Ash', M, 2]], { deck: [B('with DJ KCool')], extra: ['Linkuriboh', B('Conga')] });
+  t.summon(B('with Mr. Dance'), { pick: [B('with DJ KCool')] });
+  return check([[inc(t.hand(0), B('with DJ KCool')), 'no search'], [t.has('special_summons', 'Linkuriboh') < 0, 'lock did not stop Linkuriboh']]);
+});
+test('DJ KCool Summons itself next to a Boogie Down monster and finds a Spell/Trap', () => {
+  const t = new Table([[0, B('with DJ KCool'), H], [0, B('with Roller Blader Raver'), M, 2]], { deck: [B('Change Partners')] });
+  t.use(B('with DJ KCool'), { pick: [B('Change Partners')] });
+  return check([[inc(t.m(0), B('with DJ KCool')), 'not Summoned'], [inc(t.hand(0), B('Change Partners')), 'no search']]);
+});
+test('Conga revives a Level 4, and Mr. Dance leaves a Boogie Token on their field', () => {
+  const t = new Table([[0, B('with Mr. Dance'), M, 1], [0, B('with DJ KCool'), M, 3]], { extra: [B('Conga')] });
+  t.synchro(B('Conga'), { pick: [B('with Mr. Dance'), B('with DJ KCool'), B('with DJ KCool')] });
+  return check([[inc(t.m(0), B('Conga')), 'no Conga'], [t.m(0).filter((x) => x && x.includes('with')).length === 1, 'nothing revived: ' + t.m(0)], [tokens(t, 1) === 1, 'no Token: ' + t.m(1)]]);
+});
+test('Boogie Tokens cannot be Link Material for the opponent', () => {
+  const t = new Table([[0, B('with Mr. Dance'), M, 1], [0, B('with DJ KCool'), M, 3], [1, 'Mystical Elf', H]], { extra: [B('Conga')], extra2: ['Linkuriboh', 'Salamangreat Almiraj'] });
+  t.synchro(B('Conga')); t.end();
+  return check([[tokens(t, 1) === 1, 'setup: ' + t.m(1)], [t.has('special_summons', 'Linkuriboh') < 0, 'they can Link with the Token']]);
+});
+test('Disco Diva Synchro Summons Lockstep, which negates a face-up card', () => {
+  const t = new Table([[0, B('with Disco Diva'), M, 1], [0, B('with Mr. Dance'), M, 3], [1, 'Jinzo', M, 2]], { extra: [B('Tango'), B('Lockstep'), B('Breakspin'), B('Conga')] });
+  t.use(B('with Disco Diva'), { option: 1, pick: [B('Lockstep'), 'Jinzo'] });
+  return check([[inc(t.m(0), B('Lockstep')), 'no Lockstep: ' + t.m(0)], [t.h.snapshot(0).players[1].mzone[2]?.disabled, 'Jinzo not negated']]);
+});
+test('Disco Diva Xyz Summons Breakspin', () => {
+  const t = new Table([[0, B('with Disco Diva'), M, 1], [0, B('with Mr. Dance'), M, 3]], { extra: [B('Breakspin')] });
+  t.use(B('with Disco Diva'));
+  return check([[inc(t.m(0), B('Breakspin')), 'no Breakspin: ' + t.m(0)]]);
+});
+test('Last Dance makes Tango, which takes a monster and leaves a Token in its seat', () => {
+  const t = new Table([[0, B('Last Dance'), H], [0, B('with Mr. Dance'), H], [0, B('with DJ KCool'), H], [1, 'Dark Magician', M, 2]], { extra: [B('Tango')], refuse: [B('with Mr. Dance')] });
+  t.use(B('Last Dance'), { pick: [B('Tango'), 'Dark Magician'] });
+  return check([[inc(t.m(0), B('Tango')), 'no Tango'], [inc(t.m(0), 'Dark Magician'), 'no control: ' + t.m(0)], [tokens(t, 1) === 1, 'no Token: ' + t.m(1)]]);
+});
+test('Boogeyman: two different dances make him, and he fills the empty seats (max. 3)', () => {
+  const t = new Table([[0, B('Last Dance'), H], [0, B('Conga'), M, 5], [0, B('Lockstep'), M, 2], [1, TOK, M, 0, POS.FACEUP_DEFENSE]], { extra: [B('Boogeyman')] });
+  t.use(B('Last Dance'), { pick: [B('Boogeyman')] });
+  return check([[inc(t.m(0), B('Boogeyman')), 'no Boogeyman: ' + t.m(0)], [tokens(t, 1) === 3, 'expected 3 Tokens: ' + t.m(1)]]);
+});
+test('Boogeyman cannot be made from two monsters of the same dance', () => {
+  const t = new Table([[0, B('Last Dance'), H], [0, B('Lockstep'), M, 1], [0, B('Lockstep'), M, 3]], { extra: [B('Boogeyman')] });
+  return check([[t.has('activates', B('Last Dance')) < 0, 'Last Dance could make him']]);
+});
+test('Dance Floor finds Mr. Dance, and a Token stops battle destruction', () => {
+  const t = new Table([[0, B('Dance Floor'), H], [0, B('with DJ KCool'), M, 2, POS.FACEUP_ATTACK], [1, TOK, M, 0, POS.FACEUP_DEFENSE], [1, 'Dark Magician', M, 2]], { deck: [B('with Mr. Dance')] });
+  t.use(B('Dance Floor'), { pick: [B('with Mr. Dance')] }); t.end(); t.battle(); t.attack({ pick: [B('with DJ KCool')] });
+  return check([[inc(t.hand(0), B('with Mr. Dance')), 'no search'], [inc(t.m(0), B('with DJ KCool')), 'DJ KCool was destroyed']]);
+});
+test('Roller Blader Raver Tributes their Token, then gets a monster back', () => {
+  const t = new Table([[0, B('with Roller Blader Raver'), H], [1, TOK, M, 0, POS.FACEUP_DEFENSE], [0, B('with Mr. Dance'), G]]);
+  t.use(B('with Roller Blader Raver'));
+  return check([[inc(t.m(0), B('with Roller Blader Raver')), 'not Summoned'], [tokens(t, 1) === 0, 'Token still there'], [inc(t.hand(0), B('with Mr. Dance')), 'nothing returned']]);
+});
+test('Rave Special Summons from the Deck once a Token is out', () => {
+  const t = new Table([[0, B('Rave'), H], [1, TOK, M, 0, POS.FACEUP_DEFENSE]], { deck: [B('with Disco Diva')] });
+  t.use(B('Rave'), { option: 1 });
+  return check([[inc(t.m(0), B('with Disco Diva')), 'nothing Summoned: ' + t.m(0)]]);
+});
+test('You Cannot Boogie Down! needs an Extra Deck dance, then puts out 2 Tokens', () => {
+  const a = new Table([[0, 'You Cannot Boogie Down!', H], [0, B('with Mr. Dance'), M, 2]]);
+  const t = new Table([[0, 'You Cannot Boogie Down!', H], [0, B('Conga'), M, 5]]);
+  t.use('You Cannot Boogie Down!');
+  return check([[a.has('activates', 'You Cannot Boogie Down!') < 0, 'usable with only a Main Deck monster'], [tokens(t, 1) === 2, 'expected 2: ' + t.m(1)]]);
+});
+test('Change Partners swaps a dancer for a dance you do not have', () => {
+  const t = new Table([[0, B('Change Partners'), S, 1, POS.FACEDOWN_DEFENSE], [0, B('Conga'), M, 5], [0, B('with DJ KCool'), M, 2]], { extra: [B('Conga'), B('Lockstep'), B('Boogeyman')] });
+  t.use(B('Change Partners'), { pick: [B('with DJ KCool')] });
+  return check([[inc(t.m(0), B('Lockstep')), 'no Lockstep: ' + t.m(0)], [!inc(t.m(0), B('with DJ KCool')), 'DJ KCool was not Tributed']]);
+});
+test('Lights Out cashes in two Tokens for two cards', () => {
+  const t = new Table([[0, B('Lights Out'), S, 1, POS.FACEDOWN_DEFENSE], [1, TOK, M, 0, POS.FACEUP_DEFENSE], [1, TOK, M, 1, POS.FACEUP_DEFENSE], [1, 'Dark Magician', M, 2], [1, 'Mirror Force', S, 2, POS.FACEDOWN_DEFENSE]]);
+  t.use(B('Lights Out'), { pick: [TOK, 'Dark Magician'] });
+  return check([[inc(t.gy(1), 'Dark Magician'), 'not destroyed: ' + t.gy(1)], [tokens(t, 1) === 1, 'one Token should be left: ' + t.m(1)], [!inc(t.gy(1), 'Mirror Force'), 'destroyed more than it Tributed']]);
+});
+test('Breakspin knocks a monster face-down', () => {
+  const t = new Table([[0, B('with Disco Diva'), M, 1], [0, B('with Mr. Dance'), M, 3], [1, 'Dark Magician', M, 2]], { extra: [B('Breakspin')], refuse: [B('with Mr. Dance')] });
+  t.use(B('with Disco Diva')); t.use(B('Breakspin'));
+  const x = t.h.snapshot(0).players[1].mzone[2];
+  return check([[x && x.position & POS.FACEDOWN, 'still face-up']]);
+});
+for (const c of cards.values()) if (c[F.CODE] >= 912000000 && c[F.CODE] < 912001000) { const h = newHost({ decks: [{ main: [c[F.CODE]], extra: [] }, { main: [], extra: [] }], seed: [1, 1, 1, 1], hand: 0, onUpdate() {} }); if (h.errors.length) { fails.push(c[F.NAME]); console.log(c[F.NAME], h.errors); } h.close(); }
+
+console.log(`${pass} passed, ${fails.length} failed`);
+process.exit(fails.length ? 1 : 0);

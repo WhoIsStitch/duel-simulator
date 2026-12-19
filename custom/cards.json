@@ -1,0 +1,401 @@
+[
+ {
+  "frame": "spell",
+  "spellType": "Field",
+  "name": "Agniranga Raja",
+  "setCode": "AGNI-EN001",
+  "effect": "When this card is activated: You can add 1 \"Agniranga\" monster from your Deck to your hand. You can change control of 1 \"Agniranga Pawn\" monster you control by moving it to one of your opponent's Main Monster Zones. During the Standby Phase: You can place 1 \"Agniranga Pawn\" you own from your opponent's Monster Zone face-up in their Spell & Trap Zone in its same column as a Continuous Spell (if the zone is occupied, destroy the occupying card). During the Main Phase, if a monster(s) is Normal or Special Summoned: You can send 1 \"Agniranga Pawn\" you own from your opponent's Spell & Trap Zone to the GY; Special Summon 1 \"Agniranga\" Synchro Monster from your Extra Deck, except \"Agniranga Maharani\". You can only use each effect of \"Agniranga Raja\" once per turn."
+ },
+ {
+  "frame": "effect",
+  "attribute": "FIRE",
+  "level": 1,
+  "race": "Pyro",
+  "abilities": [
+   "Tuner",
+   "Effect"
+  ],
+  "name": "Agniranga Pawn Spark",
+  "atk": "200",
+  "def": "0",
+  "setCode": "AGNI-EN002",
+  "effect": "If this card is Normal or Special Summoned: You can add 1 \"Agniranga\" Spell/Trap from your Deck to your hand, also you cannot Special Summon from the Extra Deck for the rest of this turn, except Synchro Monsters. If this card is sent from your opponent's Spell & Trap Zone to the GY: You can draw 1 card. Only this card's owner can use it as material for a Fusion, Synchro, Xyz, or Link Summon. You can only use each effect of \"Agniranga Pawn Spark\" once per turn."
+ },
+ {
+  "frame": "effect",
+  "attribute": "FIRE",
+  "level": 1,
+  "race": "Pyro",
+  "abilities": [
+   "Tuner",
+   "Effect"
+  ],
+  "name": "Agniranga Pawn Wick",
+  "atk": "0",
+  "def": "200",
+  "setCode": "AGNI-EN003",
+  "effect": "If this card is Normal or Special Summoned: You can Special Summon 1 \"Agniranga Pawn\" monster from your Deck, except \"Agniranga Pawn Wick\", also you cannot Special Summon from the Extra Deck for the rest of this turn, except Synchro Monsters. If this card is sent from your opponent's Spell & Trap Zone to the GY: You can add 1 \"Agniranga Pawn\" monster from your Deck to your hand. Only this card's owner can use it as material for a Fusion, Synchro, Xyz, or Link Summon. You can only use each effect of \"Agniranga Pawn Wick\" once per turn."
+ },
+ {
+  "frame": "effect",
+  "attribute": "FIRE",
+  "level": 1,
+  "race": "Pyro",
+  "abilities": [
+   "Tuner",
+   "Effect"
+  ],
+  "name": "Agniranga Pawn Ember",
+  "atk": "300",
+  "def": "300",
+  "setCode": "AGNI-EN004",
+  "effect": "If this card is Normal or Special Summoned: You can target 1 \"Agniranga\" monster in your GY; add it to your hand. If this card is sent from your opponent's Spell & Trap Zone to the GY: You can target 1 Level 4 or lower \"Agniranga\" monster in your GY, except \"Agniranga Pawn Ember\"; Special Summon it. Only this card's owner can use it as material for a Fusion, Synchro, Xyz, or Link Summon. You can only use each effect of \"Agniranga Pawn Ember\" once per turn."
+ },
+ {
+  "frame": "effect",
+  "attribute": "FIRE",
+  "level": 1,
+  "race": "Pyro",
+  "abilities": [
+   "Tuner",
+   "Effect"
+  ],
+  "name": "Agniranga Pawn Soot",
+  "atk": "100",
+  "def": "100",
+  "setCode": "AGNI-EN005",
+  "effect": "During your opponent's Main Phase (Quick Effect): You can Special Summon this card from your hand to your opponent's field in Defense Position. If this card is sent from your opponent's Spell & Trap Zone to the GY: You can target 1 face-up card your opponent controls; negate its effects until the end of this turn. Only this card's owner can use it as material for a Fusion, Synchro, Xyz, or Link Summon. You can only use each effect of \"Agniranga Pawn Soot\" once per turn."
+ },
+ {
+  "frame": "effect",
+  "attribute": "FIRE",
+  "level": 7,
+  "race": "Warrior",
+  "abilities": [
+   "Effect"
+  ],
+  "name": "Agniranga Rani",
+  "atk": "2500",
+  "def": "2000",
+  "setCode": "AGNI-EN006",
+  "effect": "If you control no monsters, or all monsters you control are \"Agniranga\" monsters: You can Special Summon this card from your hand, also you cannot Special Summon from the Extra Deck for the rest of this turn, except Synchro Monsters. If this card is Normal or Special Summoned: You can activate 1 of these effects;\n● Add 1 \"Agniranga Pawn\" monster from your Deck to your hand.\n● Return 1 \"Agniranga Pawn\" you own from your opponent's field to the hand.\nYou can only use each effect of \"Agniranga Rani\" once per turn."
+ },
+ {
+  "frame": "synchro",
+  "attribute": "FIRE",
+  "level": 8,
+  "race": "Warrior",
+  "abilities": [
+   "Effect"
+  ],
+  "name": "Agniranga Maharani",
+  "atk": "3000",
+  "def": "2500",
+  "setCode": "AGNI-EN007",
+  "effect": "1 \"Agniranga\" Tuner + 1+ non-Tuner \"Agniranga\" monsters\nDuring the Main Phase (Quick Effect): You can target 1 monster your opponent controls; equip it to this card. When your opponent activates a card or effect (Quick Effect): You can send 1 \"Agniranga Pawn\" you own from your opponent's field to the GY; negate the activation. If this Synchro Summoned card in its owner's possession leaves the field because of an opponent's card: You can Special Summon 1 \"Agniranga Rani\" from your hand, Deck, or GY. You can only use each effect of \"Agniranga Maharani\" once per turn."
+ },
+ {
+  "frame": "effect",
+  "attribute": "FIRE",
+  "race": "Pyro",
+  "abilities": [
+   "Effect"
+  ],
+  "name": "Agniranga Ashva",
+  "level": 3,
+  "atk": "1200",
+  "def": "1000",
+  "setCode": "AGNI-EN008",
+  "effect": "If you control an \"Agniranga Pawn\" monster: You can Special Summon this card from your hand, also you cannot Special Summon from the Extra Deck for the rest of this turn, except Synchro Monsters. If this card is Normal or Special Summoned: You can target 1 \"Agniranga Pawn\" monster you own on the field; place it face-up in one of your opponent's unoccupied Spell & Trap Zones as a Continuous Spell. You can only use each effect of \"Agniranga Ashva\" once per turn."
+ },
+ {
+  "frame": "effect",
+  "attribute": "FIRE",
+  "race": "Pyro",
+  "abilities": [
+   "Effect"
+  ],
+  "name": "Agniranga Gaja",
+  "level": 4,
+  "atk": "1800",
+  "def": "1600",
+  "setCode": "AGNI-EN009",
+  "effect": "If your opponent controls an \"Agniranga\" card: You can Special Summon this card from your hand, also you cannot Special Summon from the Extra Deck for the rest of this turn, except Synchro Monsters. If this card is Normal or Special Summoned: You can target 1 card your opponent controls in a column adjacent to an \"Agniranga Pawn\" on their field; destroy it. You can only use each effect of \"Agniranga Gaja\" once per turn."
+ },
+ {
+  "frame": "effect",
+  "attribute": "FIRE",
+  "race": "Pyro",
+  "abilities": [
+   "Effect"
+  ],
+  "name": "Agniranga Ratha",
+  "level": 6,
+  "atk": "2400",
+  "def": "2000",
+  "setCode": "AGNI-EN010",
+  "effect": "If you control \"Agniranga Raja\": You can Special Summon this card from your hand, also you cannot Special Summon from the Extra Deck for the rest of this turn, except Synchro Monsters. \"Agniranga Raja\" in your Field Zone cannot be destroyed by your opponent's card effects, also your opponent cannot target it with card effects. If this card is sent to the GY as Synchro Material: You can add 1 \"Agniranga Raja\" from your GY to your hand. You can only use each effect of \"Agniranga Ratha\" once per turn."
+ },
+ {
+  "frame": "synchro",
+  "attribute": "FIRE",
+  "race": "Pyro",
+  "abilities": [
+   "Effect"
+  ],
+  "name": "Agniranga Turaga",
+  "level": 4,
+  "atk": "1800",
+  "def": "1200",
+  "setCode": "AGNI-EN011",
+  "effect": "1 \"Agniranga\" Tuner + 1+ non-Tuner monsters\nIf this card is Special Summoned: You can target 1 card your opponent controls or 1 \"Agniranga Pawn\" monster in your GY; return that opponent's card to the hand, or Special Summon that Pawn. During the Main Phase (Quick Effect): You can target 1 \"Agniranga Pawn\" monster you own on the field; place it face-up in one of your opponent's unoccupied Spell & Trap Zones as a Continuous Spell. You can only use each effect of \"Agniranga Turaga\" once per turn."
+ },
+ {
+  "frame": "synchro",
+  "attribute": "FIRE",
+  "race": "Pyro",
+  "abilities": [
+   "Effect"
+  ],
+  "name": "Agniranga Airavata",
+  "level": 5,
+  "atk": "2300",
+  "def": "2000",
+  "setCode": "AGNI-EN012",
+  "effect": "1 \"Agniranga\" Tuner + 1+ non-Tuner monsters\nWhen your opponent activates a Spell/Trap Card or effect (Quick Effect): You can negate the activation, and if you do, destroy that card. If this card is sent to the GY: You can target 1 \"Agniranga\" Spell/Trap in your GY; add it to your hand. You can only use each effect of \"Agniranga Airavata\" once per turn."
+ },
+ {
+  "frame": "synchro",
+  "attribute": "FIRE",
+  "race": "Pyro",
+  "abilities": [
+   "Effect"
+  ],
+  "name": "Agniranga Vimana",
+  "level": 7,
+  "atk": "2700",
+  "def": "2200",
+  "setCode": "AGNI-EN013",
+  "effect": "1 \"Agniranga\" Tuner + 1+ non-Tuner monsters\nIf this card is Special Summoned: You can target 1 card your opponent controls; banish it. You can only use this effect of \"Agniranga Vimana\" once per turn. Your opponent's monsters in the same column as an \"Agniranga\" card in their Spell & Trap Zone cannot activate their effects."
+ },
+ {
+  "frame": "spell",
+  "spellType": "Quick-Play",
+  "name": "Agniranga Promotion",
+  "setCode": "AGNI-EN014",
+  "effect": "Send 1 \"Agniranga Pawn\" you own from your opponent's Spell & Trap Zone to the GY; Special Summon 1 \"Agniranga\" Synchro Monster from your Extra Deck. (This is treated as a Synchro Summon.) During your Main Phase: You can banish this card from your GY, then target 1 \"Agniranga Pawn\" you own in your opponent's Main Monster Zone; place it face-up in their Spell & Trap Zone in its same column as a Continuous Spell (if the zone is occupied, destroy the occupying card). You can only use each effect of \"Agniranga Promotion\" once per turn."
+ },
+ {
+  "frame": "spell",
+  "spellType": "Quick-Play",
+  "name": "Agniranga Castling",
+  "setCode": "AGNI-EN015",
+  "effect": "Place 1 \"Agniranga Raja\" from your hand, Deck, or GY face-up in your Field Zone, then you can Special Summon 1 \"Agniranga Ratha\" from your hand or GY. If \"Agniranga Raja\" in your Field Zone would be destroyed by card effect, you can banish this card from your GY instead. You can only activate 1 \"Agniranga Castling\" per turn."
+ },
+ {
+  "frame": "trap",
+  "trapType": "Normal",
+  "name": "Agniranga Gambit",
+  "setCode": "AGNI-EN016",
+  "effect": "Target 1 \"Agniranga Pawn\" you own on the field and 1 card your opponent controls; send the first target to the GY, and if you do, banish the second target. During your Main Phase, except the turn this card was sent to the GY: You can banish this card from your GY, then target 1 \"Agniranga Pawn\" monster in your GY; add it to your hand. You can only use each effect of \"Agniranga Gambit\" once per turn."
+ },
+ {
+  "frame": "spell",
+  "spellType": "Field",
+  "name": "Boogie Down Dance Floor",
+  "effect": "When this card is activated: You can add 1 \"Boogie Down\" monster from your Deck to your hand. This card gains these effects based on the number of \"Boogie Tokens\" on the field.\n● 1+: \"Boogie Down\" monsters you control cannot be destroyed by battle.\n● 2+: \"Boogie Down\" monsters you control cannot be destroyed by your opponent's card effects.\n● 3+: Your opponent cannot target \"Boogie Down\" monsters you control with card effects.\nYou can only activate 1 \"Boogie Down Dance Floor\" per turn.",
+  "setCode": "BOOG-EN001"
+ },
+ {
+  "frame": "effect",
+  "attribute": "DARK",
+  "level": 4,
+  "race": "Fiend",
+  "abilities": [
+   "Effect"
+  ],
+  "name": "Boogie Down with Mr. Dance",
+  "atk": "1700",
+  "def": "800",
+  "effect": "If this card is Normal or Special Summoned: You can add 1 \"Boogie Down\" monster from your Deck to your hand, except \"Boogie Down with Mr. Dance\", also you cannot Special Summon from the Extra Deck for the rest of this turn, except \"Boogie Down\" monsters. If this card is sent from the field to the GY: You can Special Summon 1 \"Boogie Token\" (Fiend/DARK/Level 1/ATK 0/DEF 0) to your opponent's field in Defense Position, but it cannot be used as material for a Fusion, Synchro, Xyz, or Link Summon (max. 3 per field). You can only use each effect of \"Boogie Down with Mr. Dance\" once per turn.",
+  "setCode": "BOOG-EN002"
+ },
+ {
+  "frame": "effect",
+  "attribute": "DARK",
+  "level": 4,
+  "race": "Fiend",
+  "abilities": [
+   "Effect"
+  ],
+  "name": "Boogie Down with DJ KCool",
+  "atk": "1500",
+  "def": "1200",
+  "effect": "If you control a \"Boogie Down\" monster: You can Special Summon this card from your hand. If this card is Normal or Special Summoned: You can add 1 \"Boogie Down\" Spell/Trap from your Deck to your hand, also you cannot Special Summon from the Extra Deck for the rest of this turn, except \"Boogie Down\" monsters. You can only use each effect of \"Boogie Down with DJ KCool\" once per turn.",
+  "setCode": "BOOG-EN003"
+ },
+ {
+  "frame": "effect",
+  "attribute": "DARK",
+  "level": 4,
+  "race": "Fiend",
+  "abilities": [
+   "Tuner",
+   "Effect"
+  ],
+  "name": "Boogie Down with Disco Diva",
+  "atk": "1400",
+  "def": "1400",
+  "effect": "If your opponent controls a \"Boogie Token\": You can Special Summon this card from your hand. During the Main Phase (Quick Effect): You can Fusion, Synchro, Xyz, or Link Summon 1 \"Boogie Down\" monster from your Extra Deck, using monsters you control as material, including this card. You can only use each effect of \"Boogie Down with Disco Diva\" once per turn.",
+  "setCode": "BOOG-EN004"
+ },
+ {
+  "frame": "effect",
+  "attribute": "DARK",
+  "level": 4,
+  "race": "Fiend",
+  "abilities": [
+   "Tuner",
+   "Effect"
+  ],
+  "name": "Boogie Down with Buddy Bouncer",
+  "atk": "800",
+  "def": "2000",
+  "effect": "During your opponent's Main Phase (Quick Effect): You can Special Summon this card from your hand, also until the end of the next turn, you cannot Special Summon from the Extra Deck, except \"Boogie Down\" monsters, then you can Special Summon 1 \"Boogie Token\" (Fiend/DARK/Level 1/ATK 0/DEF 0) to your opponent's field in Defense Position, but it cannot be used as material for a Fusion, Synchro, Xyz, or Link Summon (max. 3 per field). You can only use this effect of \"Boogie Down with Buddy Bouncer\" once per turn.",
+  "setCode": "BOOG-EN005"
+ },
+ {
+  "frame": "effect",
+  "attribute": "DARK",
+  "level": 4,
+  "race": "Fiend",
+  "abilities": [
+   "Effect"
+  ],
+  "name": "Boogie Down with Roller Blader Raver",
+  "atk": "1600",
+  "def": "1000",
+  "effect": "You can Tribute 1 \"Boogie Token\" your opponent controls; Special Summon this card from your hand. If this card is Normal or Special Summoned: You can target 1 \"Boogie Down\" monster in your GY, except \"Boogie Down with Roller Blader Raver\"; add it to your hand. You can only use each effect of \"Boogie Down with Roller Blader Raver\" once per turn.",
+  "setCode": "BOOG-EN006"
+ },
+ {
+  "frame": "fusion",
+  "attribute": "DARK",
+  "level": 8,
+  "race": "Fiend",
+  "abilities": [
+   "Effect"
+  ],
+  "name": "Boogie Down Tango",
+  "atk": "2800",
+  "def": "2400",
+  "effect": "2 \"Boogie Down\" monsters\nIf this card is Special Summoned: You can target 1 monster your opponent controls; take control of it until the End Phase, then Special Summon 1 \"Boogie Token\" (Fiend/DARK/Level 1/ATK 0/DEF 0) to your opponent's field in Defense Position, but it cannot be used as material for a Fusion, Synchro, Xyz, or Link Summon (max. 3 per field). Gains these effects based on the number of card types (Fusion, Synchro, Xyz, Link) among \"Boogie Down\" monsters you control. ● 2+: If your \"Boogie Down\" monster attacks a Defense Position monster, inflict piercing battle damage. ● 3+: Gains 500 ATK for each \"Boogie Token\" on the field. You can only use each effect of \"Boogie Down Tango\" once per turn.",
+  "setCode": "BOOG-EN007"
+ },
+ {
+  "frame": "synchro",
+  "attribute": "DARK",
+  "level": 8,
+  "race": "Fiend",
+  "abilities": [
+   "Effect"
+  ],
+  "name": "Boogie Down Lockstep",
+  "atk": "2700",
+  "def": "2500",
+  "effect": "1 \"Boogie Down\" Tuner + 1+ non-Tuner monsters\nIf this card is Special Summoned: You can target 1 face-up card your opponent controls; negate its effects until the end of this turn. Gains these effects based on the number of card types (Fusion, Synchro, Xyz, Link) among \"Boogie Down\" monsters you control. ● 2+: When your opponent activates a monster effect (Quick Effect): You can negate that effect. ● 3+: Monsters your opponent controls lose 500 ATK/DEF for each \"Boogie Token\" on the field. You can only use each effect of \"Boogie Down Lockstep\" once per turn.",
+  "setCode": "BOOG-EN008"
+ },
+ {
+  "frame": "xyz",
+  "attribute": "DARK",
+  "level": 4,
+  "race": "Fiend",
+  "abilities": [
+   "Effect"
+  ],
+  "name": "Boogie Down Breakspin",
+  "atk": "2400",
+  "def": "2000",
+  "effect": "2 Level 4 \"Boogie Down\" monsters\n(Quick Effect): You can detach 1 material from this card, then target 1 face-up monster your opponent controls; change it to face-down Defense Position. Gains these effects based on the number of card types (Fusion, Synchro, Xyz, Link) among \"Boogie Down\" monsters you control. ● 2+: This card can attack all monsters your opponent controls, once each. ● 3+: During the Standby Phase: You can attach 1 \"Boogie Down\" card from your GY to this card as material. You can only use each effect of \"Boogie Down Breakspin\" once per turn.",
+  "setCode": "BOOG-EN009"
+ },
+ {
+  "frame": "link",
+  "attribute": "DARK",
+  "race": "Fiend",
+  "abilities": [
+   "Effect"
+  ],
+  "name": "Boogie Down Conga",
+  "atk": "1600",
+  "def": "",
+  "effect": "2 monsters, including a \"Boogie Down\" monster\nIf this card is Special Summoned: You can target 1 Level 4 \"Boogie Down\" monster in your GY; Special Summon it. Gains these effects based on the number of card types (Fusion, Synchro, Xyz, Link) among \"Boogie Down\" monsters you control. ● 2+: If your opponent Special Summons a monster(s) (except during the Damage Step): You can Special Summon 1 \"Boogie Token\" (Fiend/DARK/Level 1/ATK 0/DEF 0) to your opponent's field in Defense Position, but it cannot be used as material for a Fusion, Synchro, Xyz, or Link Summon (max. 3 per field). ● 3+: During your opponent's End Phase: You can draw 1 card. You can only use each effect of \"Boogie Down Conga\" once per turn.",
+  "links": [
+   "bottom_left",
+   "bottom_right"
+  ],
+  "setCode": "BOOG-EN010"
+ },
+ {
+  "frame": "fusion",
+  "attribute": "DARK",
+  "level": 10,
+  "race": "Fiend",
+  "abilities": [
+   "Effect"
+  ],
+  "name": "Boogie Down Boogeyman",
+  "atk": "3200",
+  "def": "3000",
+  "effect": "2 \"Boogie Down\" monsters with different card types (Fusion, Synchro, Xyz, Link)\nMust first be Fusion Summoned. For the effects of \"Boogie Down\" cards, this card is also treated as a Synchro, Xyz, and Link Monster. Unaffected by the effects of \"Boogie Down Dance Floor\". If this card is Fusion Summoned: You can Special Summon up to 3 \"Boogie Tokens\" (Fiend/DARK/Level 1/ATK 0/DEF 0) to your opponent's field in Defense Position, but they cannot be used as material for a Fusion, Synchro, Xyz, or Link Summon (max. 3 per field). When your opponent activates a card or effect (Quick Effect): You can negate the activation, and if you do, banish that card. You can only use each effect of \"Boogie Down Boogeyman\" once per turn.",
+  "setCode": "BOOG-EN011"
+ },
+ {
+  "frame": "spell",
+  "spellType": "Normal",
+  "name": "Boogie Down Rave",
+  "effect": "Activate 1 of these effects, also for the rest of this turn after this card resolves, you cannot Special Summon from the Extra Deck, except \"Boogie Down\" monsters;\n● Add 1 \"Boogie Down\" monster from your Deck to your hand.\n● If your opponent controls a \"Boogie Token\": Special Summon 1 \"Boogie Down\" monster from your Deck.\nYou can only activate 1 \"Boogie Down Rave\" per turn.",
+  "setCode": "BOOG-EN012"
+ },
+ {
+  "frame": "spell",
+  "spellType": "Quick-Play",
+  "name": "You Cannot Boogie Down!",
+  "effect": "If you control a \"Boogie Down\" Fusion, Synchro, Xyz, or Link Monster: Special Summon up to 2 \"Boogie Tokens\" (Fiend/DARK/Level 1/ATK 0/DEF 0) to your opponent's field in Defense Position, but they cannot be used as material for a Fusion, Synchro, Xyz, or Link Summon (max. 3 per field). You can only activate 1 \"You Cannot Boogie Down!\" per turn.",
+  "setCode": "BOOG-EN013"
+ },
+ {
+  "frame": "spell",
+  "spellType": "Quick-Play",
+  "name": "Boogie Down Last Dance",
+  "effect": "Fusion Summon 1 \"Boogie Down\" Fusion Monster from your Extra Deck, using monsters from your hand or field. During your Main Phase, except the turn this card was sent to the GY: You can banish this card from your GY, then target 3 \"Boogie Down\" monsters in your GY; shuffle them into the Deck, then draw 1 card. You can only use each effect of \"Boogie Down Last Dance\" once per turn.",
+  "setCode": "BOOG-EN014"
+ },
+ {
+  "frame": "trap",
+  "trapType": "Normal",
+  "name": "Boogie Down Change Partners",
+  "effect": "Tribute 1 \"Boogie Down\" monster you control or 1 \"Boogie Token\" your opponent controls; Special Summon 1 \"Boogie Down\" monster from your Extra Deck, except \"Boogie Down Boogeyman\", whose card type (Fusion, Synchro, Xyz, Link) is different from every \"Boogie Down\" monster you control. You can only activate 1 \"Boogie Down Change Partners\" per turn.",
+  "setCode": "BOOG-EN015"
+ },
+ {
+  "frame": "trap",
+  "trapType": "Normal",
+  "name": "Boogie Down Lights Out",
+  "effect": "Tribute any number of \"Boogie Tokens\" your opponent controls, then target that many cards your opponent controls; destroy them. You can only activate 1 \"Boogie Down Lights Out\" per turn.",
+  "setCode": "BOOG-EN016"
+ },
+ {
+  "frame": "token",
+  "attribute": "DARK",
+  "level": 1,
+  "race": "Fiend",
+  "abilities": [],
+  "name": "Boogie Token",
+  "atk": "0",
+  "def": "0",
+  "effect": "Special Summoned by the effect of a \"Boogie Down\" card. Cannot be used as material for a Fusion, Synchro, Xyz, or Link Summon. (Max. 3 per field.)",
+  "setCode": "BOOG-ENTKN"
+ }
+]

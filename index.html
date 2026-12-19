@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1a0f1e">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Duel Sim">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/icon-192.png">
+<title>Duel Simulator</title>
+<meta name="description" content="Play Yu-Gi-Oh! with a friend in the browser, with custom archetypes and full rules.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='%238f1d1d'/><circle cx='32' cy='32' r='20' fill='%23f2a33a'/><text x='32' y='44' font-size='32' text-anchor='middle' fill='%238f1d1d'>&#9818;</text></svg>">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="turnPhone" role="alert"><div class="phone"></div><p>Turn your phone sideways to play</p></div>
+<div id="boot"><p>Loading the cards</p></div>
+<main>
+
+<section id="home" hidden>
+  <header class="top"><div><h1>Duel Simulator</h1><p>Custom Yu-Gi-Oh! cards, full rules</p></div><button class="ghost" data-settings>Settings</button></header>
+  <div class="homegrid">
+    <div class="play">
+      <label class="field">Your name<input id="name" maxlength="20" autocomplete="off" placeholder="Player"></label>
+      <div class="panel hot"><h2>Play with a friend</h2><p id="joinHint" hidden>You have an invite. Pick your deck, then press Join.</p>
+        <button id="host" class="main big">Open a room</button>
+        <form id="joinForm"><label class="field">Or enter their room code<input id="code" maxlength="8" autocomplete="off" spellcheck="false" placeholder="ABC234"></label><button class="main">Join</button></form></div>
+      <div class="panel"><h2>Practice</h2><label class="field">The bot plays<select id="foeDeck"></select></label><button id="practice">Play the bot</button></div>
+    </div>
+    <div class="panel decksbox"><div class="line"><h2>Your deck</h2><div class="row"><button id="editDeck">Edit</button><button id="newDeck" class="ghost">New</button><button id="importDeck" class="ghost">Import YDK</button><input id="ydk" type="file" accept=".ydk,.txt" hidden></div></div><div id="decks"></div></div>
+  </div>
+  <footer>A free fan project. Yu-Gi-Oh! belongs to Konami. Card rules run on <a href="https://github.com/ProjectIgnis">Project Ignis</a> and <a href="https://github.com/n1xx1/ocgcore-wasm">ocgcore-wasm</a>. Code is <a href="LICENSE">AGPL-3.0</a>.</footer>
+</section>
+
+<section id="room" hidden><div class="panel roombox"><h1 id="roomTitle"></h1><p id="roomCode"></p><p id="roomText"></p><div class="row"><button id="startDuel" class="main big" hidden>Start the duel</button><button id="copyLink" hidden>Copy invite link</button><button id="roomBack" class="ghost">Leave</button></div></div></section>
+
+<section id="editor" hidden>
+  <header class="top"><input id="deckName" maxlength="40" aria-label="Deck name"><span id="deckCheck"></span><div class="row"><button id="saveDeck" class="main">Save</button><button id="exportDeck">Export YDK</button><button id="deleteDeck" class="ghost">Delete</button><button id="editBack" class="ghost">Back</button></div></header>
+  <div class="editgrid">
+    <aside class="panel reader"><div id="editPic" class="pic"></div><div id="editInfo" class="read"><p class="muted">Point at a card, or tap it, to read it.</p></div></aside>
+    <div class="panel"><h2 id="mainCount"></h2><div id="mainCards" class="grid"></div><h2 id="extraCount"></h2><div id="extraCards" class="grid"></div></div>
+    <div class="panel finder"><label class="field">Find cards<input id="find" type="search" placeholder="Name or card text"></label><div id="results" class="grid"></div></div>
+  </div>
+</section>
+
+<section id="duel" hidden>
+  <aside class="reader panel"><div id="infoPic" class="pic" title="Click to zoom in"></div><div class="readtools"><button id="smaller" aria-label="Smaller text">A−</button><button id="bigger" aria-label="Bigger text">A+</button><span>Click or press Z to zoom</span></div><div id="infoScroll"><div id="info" class="read"><p class="muted">Point at any card, or tap it, to read it here.</p></div></div></aside>
+  <div class="field-wrap">
+    <div id="table"></div>
+    <div id="lpFoe" class="lp foe"><span id="nameFoe"></span><b>8000</b><div><i></i></div></div>
+    <div id="lpMe" class="lp me"><span id="nameMe"></span><b>8000</b><div><i></i></div></div>
+    <div id="net" hidden role="status"></div>
+    <div id="bar" class="bar" role="status"></div>
+    <div id="wait" hidden role="status"><span></span><i></i><i></i><i></i></div>
+    <div id="dialog"></div>
+    <div id="coin"><div class="coin"><div>♚</div><div>♛</div></div><p></p></div>
+  </div>
+  <aside class="side"><div class="panel phases"><div class="line"><b id="turn"></b><span id="phase"></span></div><button id="toBattle" disabled title="B">Battle Phase</button><button id="toMain2" disabled title="M">Main Phase 2</button><button id="toEnd" disabled title="E">End turn</button><button id="skip" class="ghost" title="Skip animations (S)">Skip ⏩</button>
+      <label class="field">Ask me to respond<select id="respond"><option value="auto">When it matters</option><option value="all">Every chance</option><option value="off">Never</option></select></label></div>
+    <div class="panel logbox"><h2>Duel log</h2><div id="log"></div></div><div class="row tools"><button class="ghost" data-settings>Settings</button><button id="keys" class="ghost" title="Keyboard shortcuts (?)">Keys</button><button id="fullscreen" class="ghost">Full screen</button><button id="surrender" class="ghost">Leave duel</button></div></aside>
+  <div id="result"><div class="panel"><h2></h2><p></p><div class="row"><button id="again" class="main">Play again</button><button id="look">See the table</button><button id="leave" class="ghost">Home</button></div></div></div>
+</section>
+</main>
+
+<div id="load" hidden><div class="spin"></div><p id="loadText"></p></div>
+<div id="menu" role="menu"></div><div id="zoom"></div><div id="toasts" role="status"></div>
+<dialog id="settings"><h2>Settings</h2>
+  <label class="field">Animations<select id="speed"><option value="1">Normal</option><option value="0.55">Fast</option><option value="0">Off</option></select></label>
+  <label class="field">Sound<select id="volume"><option value="0">Off</option><option value="0.25">Quiet</option><option value="0.5">Normal</option><option value="1">Loud</option></select></label>
+  <label class="field">When I can win this turn<select id="lethal"><option value="button">Offer to attack for game</option><option value="auto">Attack for game for me</option><option value="off">Do nothing</option></select></label>
+  <label class="check"><input id="autoPlace" type="checkbox"> Choose zones on my side for me</label>
+  <label class="check"><input id="art" type="checkbox"> Show official card pictures (loaded from ygoprodeck.com)</label>
+  <button id="closeSettings" class="main">Done</button></dialog>
+<dialog id="keyhelp"><h2>Shortcuts</h2><table class="keys">
+  <tr><td><kbd>B</kbd></td><td>Battle Phase</td></tr><tr><td><kbd>M</kbd></td><td>Main Phase 2</td></tr><tr><td><kbd>E</kbd></td><td>End turn</td></tr>
+  <tr><td><kbd>Space</kbd> or <kbd>Enter</kbd></td><td>The gold button: confirm, or "No, carry on"</td></tr><tr><td><kbd>1</kbd>–<kbd>9</kbd></td><td>Pick from a card's menu</td></tr>
+  <tr><td><kbd>S</kbd></td><td>Skip the animations playing now</td></tr><tr><td><kbd>Z</kbd></td><td>Read the last card large</td></tr><tr><td><kbd>Esc</kbd></td><td>Close a menu or the large card</td></tr>
+  <tr><td>Double-click</td><td>Do a card's only action</td></tr><tr><td>Right-click</td><td>Read a card large</td></tr></table>
+  <button id="closeKeys" class="main">Done</button></dialog>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
