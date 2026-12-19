@@ -76,10 +76,15 @@ function s.negcon(e,tp,eg,ep,ev,re,r,rp)
 	return rp==1-tp and not e:GetHandler():IsStatus(STATUS_BATTLE_DESTROYED) and Duel.IsChainNegatable(ev)
 end
 function s.negcost(e,tp,eg,ep,ev,re,r,rp,chk)
-	if chk==0 then return Duel.IsExistingMatchingCard(Agniranga.BackRowPawnCostFilter,tp,0,LOCATION_ONFIELD,1,nil,tp) end
+	if chk==0 then return Duel.IsExistingMatchingCard(s.costfilter,tp,LOCATION_HAND,LOCATION_ONFIELD,1,nil,tp) end
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TOGRAVE)
-	local g=Duel.SelectMatchingCard(tp,Agniranga.BackRowPawnCostFilter,tp,0,LOCATION_ONFIELD,1,1,nil,tp)
+	local g=Duel.SelectMatchingCard(tp,s.costfilter,tp,LOCATION_HAND,LOCATION_ONFIELD,1,1,nil,tp)
 	Duel.SendtoGrave(g,REASON_COST)
+end
+--1 "Agniranga Pawn" from your hand, or 1 you own from your opponent's field
+function s.costfilter(c,tp)
+	if c:IsLocation(LOCATION_HAND) then return c:IsSetCard(SET_AGNIRANGA_PAWN) and c:IsMonster() and c:IsAbleToGraveAsCost() end
+	return Agniranga.BackRowPawnCostFilter(c,tp)
 end
 function s.negtg(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 then return true end

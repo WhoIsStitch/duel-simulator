@@ -4,7 +4,7 @@
   "spellType": "Field",
   "name": "Agniranga Raja",
   "setCode": "AGNI-EN001",
-  "effect": "When this card is activated: You can add 1 \"Agniranga\" monster from your Deck to your hand. You can change control of 1 \"Agniranga Pawn\" monster you control by moving it to one of your opponent's Main Monster Zones. During the Standby Phase: You can place 1 \"Agniranga Pawn\" you own from your opponent's Monster Zone face-up in their Spell & Trap Zone in its same column as a Continuous Spell (if the zone is occupied, destroy the occupying card). During the Main Phase, if a monster(s) is Normal or Special Summoned: You can send 1 \"Agniranga Pawn\" you own from your opponent's Spell & Trap Zone to the GY; Special Summon 1 \"Agniranga\" Synchro Monster from your Extra Deck, except \"Agniranga Maharani\". You can only use each effect of \"Agniranga Raja\" once per turn."
+  "effect": "When this card is activated: You can add 1 \"Agniranga\" monster from your Deck to your hand. You can change control of 1 \"Agniranga Pawn\" monster you control by moving it to one of your opponent's Main Monster Zones. During the Standby Phase, or if you Synchro Summon an \"Agniranga\" monster: You can place 1 \"Agniranga Pawn\" you own from your opponent's Monster Zone face-up in their Spell & Trap Zone in its same column as a Continuous Spell (if the zone is occupied, destroy the occupying card). During the Main Phase, if a monster(s) is Normal or Special Summoned: You can send 1 \"Agniranga Pawn\" you own from your opponent's Spell & Trap Zone to the GY; Special Summon 1 \"Agniranga\" Synchro Monster from your Extra Deck, except \"Agniranga Maharani\". You can only use each effect of \"Agniranga Raja\" once per turn."
  },
  {
   "frame": "effect",
@@ -64,7 +64,7 @@
   "atk": "100",
   "def": "100",
   "setCode": "AGNI-EN005",
-  "effect": "During your opponent's Main Phase (Quick Effect): You can Special Summon this card from your hand to your opponent's field in Defense Position. If this card is sent from your opponent's Spell & Trap Zone to the GY: You can target 1 face-up card your opponent controls; negate its effects until the end of this turn. Only this card's owner can use it as material for a Fusion, Synchro, Xyz, or Link Summon. You can only use each effect of \"Agniranga Pawn Soot\" once per turn."
+  "effect": "During your opponent's Main Phase, or your Main Phase while your opponent controls a monster (Quick Effect): You can Special Summon this card from your hand to your opponent's field in Defense Position. If this card is sent from your opponent's Spell & Trap Zone to the GY: You can target 1 face-up card your opponent controls; negate its effects until the end of this turn. Only this card's owner can use it as material for a Fusion, Synchro, Xyz, or Link Summon. You can only use each effect of \"Agniranga Pawn Soot\" once per turn."
  },
  {
   "frame": "effect",
@@ -92,7 +92,7 @@
   "atk": "3000",
   "def": "2500",
   "setCode": "AGNI-EN007",
-  "effect": "1 \"Agniranga\" Tuner + 1+ non-Tuner \"Agniranga\" monsters\nDuring the Main Phase (Quick Effect): You can target 1 monster your opponent controls; equip it to this card. When your opponent activates a card or effect (Quick Effect): You can send 1 \"Agniranga Pawn\" you own from your opponent's field to the GY; negate the activation. If this Synchro Summoned card in its owner's possession leaves the field because of an opponent's card: You can Special Summon 1 \"Agniranga Rani\" from your hand, Deck, or GY. You can only use each effect of \"Agniranga Maharani\" once per turn."
+  "effect": "1 \"Agniranga\" Tuner + 1+ non-Tuner \"Agniranga\" monsters\nDuring the Main Phase (Quick Effect): You can target 1 monster your opponent controls; equip it to this card. When your opponent activates a card or effect (Quick Effect): You can send 1 \"Agniranga Pawn\" from your hand, or 1 you own from your opponent's field, to the GY; negate the activation. If this Synchro Summoned card in its owner's possession leaves the field because of an opponent's card: You can Special Summon 1 \"Agniranga Rani\" from your hand, Deck, or GY. You can only use each effect of \"Agniranga Maharani\" once per turn."
  },
  {
   "frame": "effect",
@@ -106,7 +106,7 @@
   "atk": "1200",
   "def": "1000",
   "setCode": "AGNI-EN008",
-  "effect": "If you control an \"Agniranga Pawn\" monster: You can Special Summon this card from your hand, also you cannot Special Summon from the Extra Deck for the rest of this turn, except Synchro Monsters. If this card is Normal or Special Summoned: You can target 1 \"Agniranga Pawn\" monster you own on the field; place it face-up in one of your opponent's unoccupied Spell & Trap Zones as a Continuous Spell. You can only use each effect of \"Agniranga Ashva\" once per turn."
+  "effect": "If you control an \"Agniranga Pawn\" monster: You can Special Summon this card from your hand, also you cannot Special Summon from the Extra Deck for the rest of this turn, except Synchro Monsters. If this card is Normal or Special Summoned: You can target 1 \"Agniranga Pawn\" monster you own on the field; place it face-up in one of your opponent's Spell & Trap Zones as a Continuous Spell (if the zone is occupied, destroy the occupying card). You can only use each effect of \"Agniranga Ashva\" once per turn."
  },
  {
   "frame": "effect",
@@ -120,7 +120,7 @@
   "atk": "1800",
   "def": "1600",
   "setCode": "AGNI-EN009",
-  "effect": "If your opponent controls an \"Agniranga\" card: You can Special Summon this card from your hand, also you cannot Special Summon from the Extra Deck for the rest of this turn, except Synchro Monsters. If this card is Normal or Special Summoned: You can target 1 card your opponent controls in a column adjacent to an \"Agniranga Pawn\" on their field; destroy it. You can only use each effect of \"Agniranga Gaja\" once per turn."
+  "effect": "If your opponent controls an \"Agniranga\" card: You can Special Summon this card from your hand, also you cannot Special Summon from the Extra Deck for the rest of this turn, except Synchro Monsters. If this card is Normal or Special Summoned: You can target up to 2 cards your opponent controls in columns adjacent to an \"Agniranga Pawn\" on their field; destroy them. You can only use each effect of \"Agniranga Gaja\" once per turn."
  },
  {
   "frame": "effect",
@@ -193,11 +193,11 @@
   "effect": "Place 1 \"Agniranga Raja\" from your hand, Deck, or GY face-up in your Field Zone, then you can Special Summon 1 \"Agniranga Ratha\" from your hand or GY. If \"Agniranga Raja\" in your Field Zone would be destroyed by card effect, you can banish this card from your GY instead. You can only activate 1 \"Agniranga Castling\" per turn."
  },
  {
-  "frame": "trap",
-  "trapType": "Normal",
+  "frame": "spell",
   "name": "Agniranga Gambit",
   "setCode": "AGNI-EN016",
-  "effect": "Target 1 \"Agniranga Pawn\" you own on the field and 1 card your opponent controls; send the first target to the GY, and if you do, banish the second target. During your Main Phase, except the turn this card was sent to the GY: You can banish this card from your GY, then target 1 \"Agniranga Pawn\" monster in your GY; add it to your hand. You can only use each effect of \"Agniranga Gambit\" once per turn."
+  "effect": "Target 1 \"Agniranga Pawn\" you own on the field and 1 card your opponent controls; send the first target to the GY, and if you do, banish the second target. During your Main Phase, except the turn this card was sent to the GY: You can banish this card from your GY, then target 1 \"Agniranga Pawn\" monster in your GY; add it to your hand. You can only use each effect of \"Agniranga Gambit\" once per turn.",
+  "spellType": "Quick-Play"
  },
  {
   "frame": "spell",

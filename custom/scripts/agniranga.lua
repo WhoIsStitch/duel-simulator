@@ -95,6 +95,32 @@ function Agniranga.JumpOperation(e,tp,eg,ep,ev,re,r,rp)
 	end
 end
 
+--Ashva's capturing jump: any Pawn monster you own -> a Spell & Trap Zone of your choice in their back row,
+--destroying the card already there
+function Agniranga.CaptureJumpTarget(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
+	if chkc then return chkc:IsLocation(LOCATION_MZONE) and Agniranga.IsOwnPawnMonster(chkc,tp) end
+	if chk==0 then return Duel.IsExistingTarget(Agniranga.IsOwnPawnMonster,tp,LOCATION_MZONE,LOCATION_MZONE,1,nil,tp) end
+	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TARGET)
+	Duel.SelectTarget(tp,Agniranga.IsOwnPawnMonster,tp,LOCATION_MZONE,LOCATION_MZONE,1,1,nil,tp)
+	Duel.SetPossibleOperationInfo(0,CATEGORY_DESTROY,nil,1,1-tp,LOCATION_SZONE)
+end
+function Agniranga.CaptureJumpOperation(e,tp,eg,ep,ev,re,r,rp)
+	local tc=Duel.GetFirstTarget()
+	if not (tc:IsRelateToEffect(e) and Agniranga.IsOwnPawnMonster(tc,tp)) or tc:IsImmuneToEffect(e) then return end
+	--only their Spell & Trap Zones 1-5 can be chosen, empty or not
+	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TOFIELD)
+	local zone=Duel.SelectFieldZone(tp,1,0,LOCATION_SZONE,0xe0ffffff)
+	local seq
+	for i=0,4 do if zone&(1<<(24+i))~=0 then seq=i end end
+	if not seq then return end
+	local dc=Duel.GetFieldCard(1-tp,LOCATION_SZONE,seq)
+	if dc then Duel.Destroy(dc,REASON_EFFECT) end
+	if not Duel.CheckLocation(1-tp,LOCATION_SZONE,seq) then return end
+	if Duel.MoveToField(tc,tp,1-tp,LOCATION_SZONE,POS_FACEUP,true,1<<seq) then
+		Agniranga.TreatAsContinuousSpell(e,tc)
+	end
+end
+
 --Send a Pawn from their back row to the GY as a cost
 function Agniranga.BackRowPawnCostFilter(c,tp)
 	return Agniranga.IsOwnPawn(c,tp) and c:IsAbleToGraveAsCost()

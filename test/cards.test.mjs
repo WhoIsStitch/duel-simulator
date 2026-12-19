@@ -43,9 +43,10 @@ class Table {
       case MSG.SELECT_EFFECTYN: return { type: RES.EFFECTYN, yes: !this.refuse.has(name(m.code)) };
       case MSG.SELECT_YESNO: return { type: RES.YESNO, yes: true };
       case MSG.SELECT_OPTION: return { type: RES.OPTION, index: this.option ?? 0 };
-      case MSG.SELECT_CARD: { const i = this.want(m.selects); this.offered = m.selects.map((c) => name(c.code)); const rest = [...m.selects.keys()].filter((x) => x !== i); return { type: RES.CARD, indicies: i >= 0 ? [i, ...rest.slice(0, m.min - 1)] : rest.slice(0, m.min) }; }
+      case MSG.SELECT_CARD: { const i = this.want(m.selects); const more = []; for (let j; i >= 0 && more.length + 1 < m.max && (j = this.want(m.selects)) >= 0;) more.push(j); if (more.length) return { type: RES.CARD, indicies: [i, ...more] }; this.offered = m.selects.map((c) => name(c.code)); const rest = [...m.selects.keys()].filter((x) => x !== i); return { type: RES.CARD, indicies: i >= 0 ? [i, ...rest.slice(0, m.min - 1)] : rest.slice(0, m.min) }; }
       case MSG.SELECT_UNSELECT_CARD: { if (m.can_finish) return { type: RES.UNSELECT, index: null }; const i = this.want(m.select_cards); return { type: RES.UNSELECT, index: Math.max(0, i) }; }
       case MSG.SELECT_PLACE: { const f = freePlaces(m.field_mask, m.player); this.places = f; const c = this.col.shift(); return { type: RES.PLACE, places: [f.find((x) => x.sequence === c) ?? f[0]] }; }
+      case MSG.SELECT_DISFIELD: { const f = freePlaces(m.field_mask, m.player); const c = this.col.shift(); return { type: RES.DISFIELD, places: [f.find((x) => x.player === 1 && x.location === LOC.SZONE && x.sequence === c) ?? f[0]] }; }
       case MSG.SELECT_POSITION: return { type: RES.POSITION, position: m.positions & 1 ? 1 : m.positions & 4 ? 4 : 8 };
       case MSG.SORT_CARD: case MSG.SORT_CHAIN: return { type: RES.SORT, order: null };
       case MSG.ANNOUNCE_NUMBER: return { type: RES.NUMBER, value: this.number ?? m.options.length - 1 };
@@ -182,6 +183,32 @@ test('Ashva needs a Pawn, then jumps it straight to their back row', () => {
   t.use(A('Ashva'), { col: [4, 3] });
   return check([[inc(t.m(0), A('Ashva')), 'not Summoned'], [t.st(1).includes(A('Pawn Spark')), 'Spark did not jump'], [u.has('activates', A('Ashva')) < 0, 'usable with no Pawn']]);
 });
+test('v4: Ashva captures the card in the zone it jumps to', () => {
+  const t = new Table([[0, A('Ashva'), H], [0, A('Pawn Spark'), M, 2], [1, 'Mirror Force', S, 3, POS.FACEDOWN_DEFENSE]]);
+  t.use(A('Ashva'), { col: [4, 3] });
+  return check([[inc(t.gy(1), 'Mirror Force'), 'Mirror Force not captured'], [t.st(1)[3] === A('Pawn Spark'), 'Spark is not in their zone 3: ' + t.st(1)]]);
+});
+test('v4: Gaja destroys up to 2 cards next to a Pawn', () => {
+  const t = new Table([[0, A('Raja'), S, 5], [0, A('Gaja'), H], [0, A('Pawn Spark'), M, 2], [1, 'Jinzo', M, 0], [1, 'Mystical Elf', M, 2], [1, 'Dark Magician', M, 4]]);
+  t.use(A('Raja'), { col: [1] }); t.use(A('Gaja'), { pick: ['Jinzo', 'Mystical Elf'] });
+  return check([[inc(t.gy(1), 'Jinzo') && inc(t.gy(1), 'Mystical Elf'), 'did not destroy both: ' + t.gy(1)], [inc(t.m(1), 'Dark Magician'), 'hit the wrong column']]);
+});
+test('v4: Raja drops a Pawn into the back row when you Synchro Summon', () => {
+  const t = new Table([[0, A('Raja'), S, 5], [0, A('Pawn Spark'), M, 2], [0, A('Pawn Wick'), M, 3], [0, A('Rani'), M, 4], [1, 'Mirror Force', S, 1, POS.FACEDOWN_DEFENSE]], { extra: [A('Maharani')] });
+  t.use(A('Raja'), { desc: 1, col: [1] }); t.synchro(A('Maharani'), { pick: [A('Pawn Wick'), A('Rani')] });
+  return check([[inc(t.m(0), A('Maharani')), 'no Maharani'], [t.st(1)[1] === A('Pawn Spark'), 'Spark did not drop: ' + t.st(1)], [inc(t.gy(1), 'Mirror Force'), 'Mirror Force not captured']]);
+});
+test('v4: Maharani can pay with a Pawn from the hand', () => {
+  const t = new Table([[0, A('Maharani'), M, 2], [0, A('Pawn Ember'), H], [1, 'Dark Hole', H]]);
+  t.end(); t.use('Dark Hole', { chain: [A('Maharani') + '#1'] });
+  return check([[inc(t.m(0), A('Maharani')), 'Maharani was destroyed'], [inc(t.gy(0), A('Pawn Ember')), 'Ember was not spent']]);
+});
+test('v4: Soot drops in on your own turn only when they have a monster', () => {
+  const t = new Table([[0, A('Pawn Soot'), H], [1, 'Jinzo', M, 2]]), u = new Table([[0, A('Pawn Soot'), H]]);
+  const can = t.has('activates', A('Pawn Soot')) >= 0, cannot = u.has('activates', A('Pawn Soot')) < 0;
+  t.use(A('Pawn Soot'));
+  return check([[can, 'not usable with their monster out'], [cannot, 'usable on an empty field'], [t.m(1).includes(A('Pawn Soot')), 'Soot is not on their field']]);
+});
 test('Gaja destroys a card next to a Pawn, and only there', () => {
   const t = new Table([[0, A('Raja'), S, 5], [0, A('Gaja'), H], [0, A('Pawn Spark'), M, 2], [1, 'Jinzo', M, 2], [1, 'Dark Magician', M, 4]]);
   t.use(A('Raja'), { col: [1] }); t.use(A('Gaja'));
@@ -255,6 +282,25 @@ test('Gambit trades a Pawn for any card, and gets it back later', () => {
   const gone = inc(t.rm(1), 'Dark Magician'), sameTurn = t.has('activates', A('Gambit')) >= 0;
   t.end(); t.end(); t.use(A('Gambit'));
   return check([[gone, 'Dark Magician not banished'], [!sameTurn, 'GY effect usable the same turn'], [inc(t.hand(0), A('Pawn Soot')), 'Pawn not returned']]);
+});
+test('v4: Gambit is a Quick-Play Spell, so it works from the hand going second', () => {
+  const t = new Table([[0, A('Gambit'), H], [0, A('Pawn Spark'), M, 2], [1, 'Dark Magician', M, 2]]);
+  t.use(A('Gambit'), { pick: [A('Pawn Spark'), 'Dark Magician'] });
+  return check([[inc(t.rm(1), 'Dark Magician'), 'Dark Magician not banished']]);
+});
+test('v4: going second, Wick + Gaja clear 2 monsters and 3 Spells', () => {
+  const FD = POS.FACEDOWN_DEFENSE;
+  const t = new Table([[0, A('Pawn Wick'), H], [0, A('Gaja'), H], [1, 'Jinzo', M, 1], [1, 'Mystical Elf', M, 3],
+    [1, 'Pot of Greed', S, 0, FD], [1, 'Messenger of Peace', S, 2], [1, 'Dark Hole', S, 4, FD]],
+    { deck: [A('Pawn Spark'), A('Raja'), A('Ashva')], extra: [A('Turaga'), A('Vimana')] });
+  t.summon(A('Pawn Wick'), { pick: [A('Pawn Spark'), A('Raja')] });
+  t.use(A('Raja'), { pick: [A('Ashva')] });
+  t.use(A('Raja'), { col: [2], pick: [A('Pawn Spark')] });
+  t.use(A('Gaja'), { pick: ['Jinzo', 'Mystical Elf'] });
+  t.use(A('Ashva'), { col: [4, 0], pick: [A('Pawn Spark')] });
+  t.synchro(A('Turaga'), { pick: ['Messenger of Peace', A('Pawn Spark'), A('Vimana')], chain: [A('Raja'), A('Turaga')] });
+  const left = [...t.m(1), ...t.st(1)].filter(Boolean);
+  return check([[left.length === 0, 'their field still has: ' + left], [inc(t.m(0), A('Vimana')), 'no Vimana: ' + t.m(0)]]);
 });
 test('Only the owner can use a Pawn as material', () => {
   const t = new Table([[0, A('Raja'), S, 5], [0, A('Pawn Spark'), M, 2], [1, 'Dark Magician', M, 2]], { refuse: [A('Raja')], extra2: ['Crimson Blader', 'Linkuriboh'] });

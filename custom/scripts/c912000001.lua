@@ -29,6 +29,12 @@ function s.initial_effect(c)
 	e3:SetTarget(s.pltg)
 	e3:SetOperation(s.plop)
 	c:RegisterEffect(e3)
+	--Step 2 also: when you Synchro Summon an "Agniranga" monster (shares the once-per-turn limit)
+	local e3b=e3:Clone()
+	e3b:SetCode(EVENT_SPSUMMON_SUCCESS)
+	e3b:SetProperty(EFFECT_FLAG_DELAY)
+	e3b:SetCondition(s.plcon)
+	c:RegisterEffect(e3b)
 	--Step 3: promote
 	local e4=Effect.CreateEffect(c)
 	e4:SetDescription(aux.Stringid(id,3))
@@ -79,6 +85,9 @@ function s.ctop(e,tp,eg,ep,ev,re,r,rp)
 		Duel.HintSelection(tc)
 		Duel.GetControl(tc,1-tp,0,0,0x1f,tp)
 	end
+end
+function s.plcon(e,tp,eg,ep,ev,re,r,rp)
+	return eg:IsExists(function(c) return c:IsSummonType(SUMMON_TYPE_SYNCHRO) and c:IsSetCard(SET_AGNIRANGA) and c:IsSummonPlayer(tp) end,1,nil)
 end
 function s.pltg(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 then return Duel.IsExistingMatchingCard(Agniranga.CanStepBack,tp,0,LOCATION_MZONE,1,nil,tp) end

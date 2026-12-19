@@ -17,7 +17,8 @@ export function score(s, { cards, name, blank = 'Dark Magician' }) {
   const spend = (w, gateOnly) => { if (theirs < 1 || (gateOnly && gate < 1)) return; why.push(w); theirs--; gate = Math.min(gate, theirs); };
   if (raja) spend('Raja promotes when they Summon', true);
   if (has('Promotion')) spend('Promotion', true);
-  if (m.includes(A + 'Maharani')) spend('Maharani negate');
+  const handPawns = h.filter((x) => x.startsWith(A + 'Pawn') && x !== A + 'Pawn Soot').length; // v4: Maharani can pay from the hand
+  if (m.includes(A + 'Maharani')) { if (theirs > 0) spend('Maharani negate'); else if (handPawns) why.push('Maharani negate (Pawn from hand)'); }
   if (gambitLeft) spend('Gambit');
   if (m.includes('Snake-Eyes Flamberge Dragon') && [...me.szone, ...foe.szone].some((c) => c && c.owner === 0 && cards.get(c.code)[F.TYPE] & 1)) why.push('Flamberge Summons back');
   const stops = why.length, extra = m.includes('Infernoble Knight Captain Roland') ? 0.3 : 0; // Roland finds Rani for later
