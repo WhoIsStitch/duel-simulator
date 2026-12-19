@@ -19,7 +19,7 @@
   "atk": "200",
   "def": "0",
   "setCode": "AGNI-EN002",
-  "effect": "If this card is Normal or Special Summoned: You can add 1 \"Agniranga\" Spell/Trap from your Deck to your hand, also you cannot Special Summon from the Extra Deck for the rest of this turn, except Synchro Monsters. If this card is sent from your opponent's Spell & Trap Zone to the GY: You can draw 1 card. Only this card's owner can use it as material for a Fusion, Synchro, Xyz, or Link Summon. You can only use each effect of \"Agniranga Pawn Spark\" once per turn."
+  "effect": "If you control an \"Agniranga\" monster: You can Special Summon this card from your hand, also you cannot Special Summon from the Extra Deck for the rest of this turn, except Synchro Monsters. If this card is Normal or Special Summoned: You can add 1 \"Agniranga\" Spell/Trap from your Deck to your hand, also you cannot Special Summon from the Extra Deck for the rest of this turn, except Synchro Monsters. If this card is sent from your opponent's Spell & Trap Zone to the GY: You can draw 1 card. Only this card's owner can use it as material for a Fusion, Synchro, Xyz, or Link Summon. You can only use each effect of \"Agniranga Pawn Spark\" once per turn."
  },
  {
   "frame": "effect",
@@ -34,7 +34,7 @@
   "atk": "0",
   "def": "200",
   "setCode": "AGNI-EN003",
-  "effect": "If this card is Normal or Special Summoned: You can Special Summon 1 \"Agniranga Pawn\" monster from your Deck, except \"Agniranga Pawn Wick\", also you cannot Special Summon from the Extra Deck for the rest of this turn, except Synchro Monsters. If this card is sent from your opponent's Spell & Trap Zone to the GY: You can add 1 \"Agniranga Pawn\" monster from your Deck to your hand. Only this card's owner can use it as material for a Fusion, Synchro, Xyz, or Link Summon. You can only use each effect of \"Agniranga Pawn Wick\" once per turn."
+  "effect": "If this card is Normal or Special Summoned: You can Special Summon 1 \"Agniranga Pawn\" monster from your Deck, except \"Agniranga Pawn Wick\", also you cannot Special Summon from the Extra Deck for the rest of this turn, except Synchro Monsters. If this card is Normal Summoned: You can add 1 \"Agniranga Raja\" from your Deck to your hand. If this card is sent from your opponent's Spell & Trap Zone to the GY: You can add 1 \"Agniranga Pawn\" monster from your Deck to your hand. Only this card's owner can use it as material for a Fusion, Synchro, Xyz, or Link Summon. You can only use each effect of \"Agniranga Pawn Wick\" once per turn."
  },
  {
   "frame": "effect",

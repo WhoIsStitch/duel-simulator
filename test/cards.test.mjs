@@ -343,6 +343,26 @@ test('v4: going second, Wick + Gaja clear 2 monsters and 3 Spells', () => {
   const left = [...t.m(1), ...t.st(1)].filter(Boolean);
   return check([[left.length === 0, 'their field still has: ' + left], [inc(t.m(0), A('Vimana')), 'no Vimana: ' + t.m(0)]]);
 });
+for (const order of ['pawn first', 'Raja first']) test(`v5.1: Wick plays through Ash Blossom to Maharani (Ash on the ${order === 'pawn first' ? 'Raja search' : 'Pawn Summon'})`, () => {
+  const t = new Table([[0, A('Pawn Wick'), H], [1, 'Ash Blossom & Joyous Spring', H]],
+    { deck: [A('Pawn Spark'), A('Raja'), A('Rani'), A('Pawn Soot'), A('Promotion'), A('Raja')], extra: [A('Maharani'), A('Vimana')], refuse: [A('Raja')] });
+  t.summon(A('Pawn Wick'), { pick: [A('Pawn Spark'), A('Raja'), A('Raja')], chain: order === 'pawn first' ? ['Ash Blossom & Joyous Spring'] : [A('Pawn Wick') + '#2', 'Ash Blossom & Joyous Spring'] }); // Ash answers the last effect put on the chain
+  const hit = inc(t.m(0), A('Pawn Spark')) ? 'Raja search' : 'Pawn Summon';
+  const ashed = inc(t.gy(1), 'Ash Blossom & Joyous Spring');
+  const sparkOut = inc(t.m(0), A('Pawn Spark'));
+  if (!inc(t.hand(0), A('Raja'))) return 'no Raja in hand: ' + t.hand(0) + ' | field ' + t.m(0);
+  t.use(A('Raja'), { pick: [A('Rani')] });
+  t.use(A('Rani'), { pick: sparkOut ? [A('Pawn Soot')] : [A('Pawn Spark')] });
+  if (!sparkOut) t.use(A('Pawn Spark'), { pick: [A('Promotion')] });
+  t.use(A('Raja'), { desc: 1, pick: [A('Pawn Spark')] });
+  t.synchro(A('Maharani'), { pick: [A('Pawn Wick'), A('Rani')] });
+  return check([[ashed, 'Ash was not used'], [hit === (order === 'pawn first' ? 'Raja search' : 'Pawn Summon'), 'Ash hit the ' + hit], [inc(t.m(0), A('Maharani')), 'no Maharani: ' + t.m(0) + ' | hand ' + t.hand(0)], [inc(t.st(0), A('Raja')), 'no Raja on the field']]);
+});
+test('v5.1: Spark Summons itself from the hand next to an Agniranga monster, and finds a Spell/Trap', () => {
+  const t = new Table([[0, A('Pawn Spark'), H], [0, A('Ashva'), M, 1]], { deck: [A('Gambit')] }), u = new Table([[0, A('Pawn Spark'), H]]);
+  t.use(A('Pawn Spark'), { pick: [A('Gambit')] });
+  return check([[inc(t.m(0), A('Pawn Spark')), 'not Summoned'], [inc(t.hand(0), A('Gambit')), 'no search'], [u.has('activates', A('Pawn Spark')) < 0, 'usable with no Agniranga monster']]);
+});
 test('Only the owner can use a Pawn as material', () => {
   const t = new Table([[0, A('Raja'), S, 5], [0, A('Pawn Spark'), M, 2], [1, 'Dark Magician', M, 2]], { refuse: [A('Raja')], extra2: ['Crimson Blader', 'Linkuriboh'] });
   t.use(A('Raja'), { desc: 1 }); t.end();

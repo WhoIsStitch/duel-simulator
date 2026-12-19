@@ -33,8 +33,8 @@ SETS = {'AGNI': (0, 17), 'BOOG': (100, 17)}  # set code prefix: (card number off
 PROMPTS = {
     'Agniranga Raja': ['Add 1 "Agniranga" monster from your Deck to your hand?', "Move a Pawn to your opponent's Monster Zone",
                        "Move a Pawn to their Spell & Trap Zone", 'Promote a Pawn'],
-    'Agniranga Pawn Spark': ['Add 1 "Agniranga" Spell/Trap', 'Draw 1 card'],
-    'Agniranga Pawn Wick': ['Special Summon an "Agniranga Pawn" from your Deck', 'Add 1 "Agniranga Pawn" from your Deck'],
+    'Agniranga Pawn Spark': ['Add 1 "Agniranga" Spell/Trap', 'Draw 1 card', 'Special Summon this card from your hand'],
+    'Agniranga Pawn Wick': ['Special Summon an "Agniranga Pawn" from your Deck', 'Add 1 "Agniranga Pawn" from your Deck', 'Add "Agniranga Raja" from your Deck'],
     'Agniranga Pawn Ember': ['Special Summon a non-Tuner from your GY', 'Add an "Agniranga" monster from your GY to your hand'],
     'Agniranga Pawn Soot': ["Special Summon this card to your opponent's field", 'Negate the effects of a face-up card'],
     'Agniranga Rani': ['Special Summon this card from your hand', 'Apply 1 of these effects', 'Add 1 "Agniranga Pawn" from your Deck',
