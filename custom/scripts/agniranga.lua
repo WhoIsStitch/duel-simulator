@@ -162,3 +162,27 @@ function Agniranga.AddSelfSummon(c,id,condition)
 	end)
 	c:RegisterEffect(e1)
 end
+
+--"If this card is sent to the GY as Synchro Material: ..."
+function Agniranga.AddSynchroMaterialTrigger(c,id,n,category,target,operation)
+	local e1=Effect.CreateEffect(c)
+	e1:SetDescription(aux.Stringid(id,n))
+	e1:SetCategory(category)
+	e1:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_O)
+	e1:SetProperty(EFFECT_FLAG_DELAY)
+	e1:SetCode(EVENT_BE_MATERIAL)
+	e1:SetCountLimit(1,{id,n})
+	e1:SetCondition(function(e,tp,eg,ep,ev,re,r) return e:GetHandler():IsLocation(LOCATION_GRAVE) and r==REASON_SYNCHRO end)
+	e1:SetTarget(target)
+	e1:SetOperation(operation)
+	c:RegisterEffect(e1)
+	return e1
+end
+--"If this card is Synchro Summoned: ..."
+function Agniranga.SynchroSummonedCondition(e)
+	return e:GetHandler():IsSummonType(SUMMON_TYPE_SYNCHRO)
+end
+--A "Agniranga Pawn" monster that can be Special Summoned to your field
+function Agniranga.PawnSummonFilter(c,e,tp)
+	return c:IsSetCard(SET_AGNIRANGA_PAWN) and c:IsMonster() and c:IsCanBeSpecialSummoned(e,0,tp,false,false)
+end

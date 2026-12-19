@@ -18,8 +18,8 @@ DECKS = {
                  (3, 'Ash Blossom & Joyous Spring'), (3, 'Mulcharmy Fuwalos'), (2, 'Mulcharmy Purulia'), (2, 'Nibiru, the Primal Being'), (1, 'Droll & Lock Bird'),
                  (3, A + 'Raja'), (1, 'Terraforming'), (1, 'Bonfire'), (1, A + 'Promotion'), (1, A + 'Castling'),
                  (1, A + 'Gambit'), (3, 'Infinite Impermanence'), (3, 'Dominus Impulse')],
-        'extra': [(2, A + 'Maharani'), (2, A + 'Vimana'), (2, A + 'Airavata'), (3, A + 'Turaga'),
-                  (2, 'Black Rose Dragon'), (1, 'Gaia Blaze, the Force of the Sun'), (1, 'Crimson Blader'), (1, 'Vahram, the Magistus Divinity Dragon'), (1, 'Vermillion Dragon Mech')],
+        'extra': [(2, A + 'Maharani'), (2, A + 'Vimana'), (2, A + 'Mantri'), (2, A + 'Airavata'), (3, A + 'Turaga'),
+                  (2, 'Black Rose Dragon'), (1, 'Crimson Blader'), (1, 'Vahram, the Magistus Divinity Dragon')],
         'starters': [A + 'Rani', A + 'Pawn Wick', A + 'Pawn Spark', A + 'Raja', 'Terraforming', 'Bonfire'],
     },
     'boogie-down': {
@@ -39,8 +39,8 @@ DECKS = {
                  (1, 'Infernoble Knight - Renaud'), (1, 'Infernoble Knight Ogier'), (1, 'Infernoble Knight Oliver'), (3, 'Ash Blossom & Joyous Spring'), (3, 'Mulcharmy Fuwalos'),
                  (3, A + 'Raja'), (2, A + 'Promotion'), (3, A + 'Castling'), (3, '"Infernoble Arms - Durendal"'), (1, 'Terraforming'), (1, 'Bonfire'),
                  (1, A + 'Gambit'), (3, 'Infinite Impermanence')],
-        'extra': [(2, A + 'Maharani'), (3, A + 'Turaga'), (2, A + 'Airavata'), (2, A + 'Vimana'),
-                  (2, 'Infernoble Knight Emperor Charles'), (1, 'Infernoble Knight Captain Roland'), (1, 'Infernoble Knight Captain Oliver'), (1, 'Black Rose Dragon'), (1, 'Crimson Blader')],
+        'extra': [(2, A + 'Maharani'), (2, A + 'Turaga'), (2, A + 'Airavata'), (2, A + 'Mantri'), (2, A + 'Vimana'),
+                  (2, 'Infernoble Knight Emperor Charles'), (1, 'Infernoble Knight Captain Roland'), (1, 'Infernoble Knight Captain Oliver'), (1, 'Black Rose Dragon')],
         'starters': [A + 'Rani', A + 'Pawn Wick', A + 'Pawn Spark', A + 'Raja', A + 'Castling', 'Terraforming', 'Bonfire'],
     },
     'snake-eye-fire-king': {

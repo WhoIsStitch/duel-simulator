@@ -89,10 +89,10 @@ test('Wick Summons another Pawn from the Deck, never a second Wick', () => {
   t.summon(A('Pawn Wick'), { pick: [A('Pawn Spark')] });
   return check([[inc(t.m(0), A('Pawn Spark')), 'Spark missing'], [t.m(0).filter((x) => x === A('Pawn Wick')).length === 1, 'second Wick'], [inc(t.hand(0), A('Raja')), 'Spark did not trigger']]);
 });
-test('Ember returns an Agniranga monster from the GY to the hand', () => {
-  const t = new Table([[0, A('Pawn Ember'), H], [0, A('Rani'), G]]);
-  t.summon(A('Pawn Ember'));
-  return check([[inc(t.hand(0), A('Rani')), 'Rani not returned']]);
+test('v5: Ember revives a Level 4 or lower non-Tuner, never a Tuner or Rani', () => {
+  const t = new Table([[0, A('Pawn Ember'), H], [0, A('Gaja'), G], [0, A('Rani'), G], [0, A('Pawn Spark'), G]]);
+  t.summon(A('Pawn Ember'), { pick: [A('Gaja')] });
+  return check([[inc(t.m(0), A('Gaja')), 'Gaja not revived'], [!t.offered?.includes(A('Rani')), 'Rani offered'], [!t.offered?.includes(A('Pawn Spark')), 'a Tuner offered']]);
 });
 test('Raja: search, step in, and the Pawn belongs to them now', () => {
   const t = new Table([[0, A('Raja'), H], [0, A('Pawn Spark'), M, 2]], { deck: [A('Rani')], refuse: [] });
@@ -129,10 +129,10 @@ test('Wick, when it finishes, finds a Pawn', () => {
   t.use(A('Ashva'), {}); t.use(A('Promotion'));
   return check([[inc(t.m(0), A('Airavata')), 'no Airavata'], [inc(t.hand(0), A('Pawn Soot')), 'no search: ' + t.hand(0)]]);
 });
-test('Ember, when it finishes, revives a Level 4 or lower monster', () => {
-  const t = new Table([[0, A('Promotion'), H], [0, A('Ashva'), H], [0, A('Pawn Ember'), M, 2], [0, A('Gaja'), G], [0, A('Rani'), G]], { extra: [A('Airavata')] });
-  t.use(A('Ashva')); t.use(A('Promotion'));
-  return check([[inc(t.m(0), A('Gaja')), 'Gaja not revived'], [!inc(t.m(0), A('Rani')), 'Rani is Level 7']]);
+test('v5: Ember, when it finishes, adds a monster from the GY', () => {
+  const t = new Table([[0, A('Promotion'), H], [0, A('Ashva'), H], [0, A('Pawn Ember'), M, 2], [0, A('Rani'), G]], { extra: [A('Airavata')], refuse: [A('Airavata')] });
+  t.use(A('Ashva')); t.use(A('Promotion'), { pick: [A('Pawn Ember'), A('Airavata'), A('Rani')] });
+  return check([[inc(t.hand(0), A('Rani')), 'Rani not added: ' + t.hand(0)]]);
 });
 test('Soot Summons itself to their field on their turn', () => {
   const t = new Table([[0, A('Pawn Soot'), H], [1, 'Mystical Elf', H]]);
@@ -244,10 +244,51 @@ test('Airavata negates and destroys a Spell', () => {
   t.use('Pot of Greed', { chain: [A('Airavata')] });
   return check([[t.hand(1).length === before - 1, 'Pot of Greed still drew']]);
 });
-test('Airavata recovers a Spell/Trap when sent to the GY', () => {
-  const t = new Table([[0, A('Airavata'), M, 2], [0, A('Gambit'), G], [1, 'Dark Hole', H]], { refuse: [] });
-  t.end(); t.refuse.add(A('Airavata')); t.refuse.delete(A('Airavata')); t.use('Dark Hole');
-  return check([[inc(t.gy(0), A('Airavata')), 'survived'], [inc(t.hand(0), A('Gambit')), 'Gambit not added']]);
+test('v5: Airavata, when Synchro Summoned, brings a non-Tuner from the Deck', () => {
+  const t = new Table([[0, A('Gaja'), M, 1], [0, A('Pawn Spark'), M, 2]], { extra: [A('Airavata')], deck: [A('Rani'), A('Pawn Wick'), A('Ashva')] });
+  t.synchro(A('Airavata'), { pick: [A('Ashva')] });
+  return check([[inc(t.m(0), A('Airavata')), 'no Airavata'], [inc(t.m(0), A('Ashva')), 'Ashva not Summoned: ' + t.m(0)], [!t.offered?.includes(A('Rani')), 'Rani offered'], [!t.offered?.includes(A('Pawn Wick')), 'a Tuner offered']]);
+});
+test('v5: Mantri brings a Pawn, then drops a Pawn into their back row on their turn', () => {
+  const t = new Table([[0, A('Raja'), S, 5], [0, A('Airavata'), M, 1], [0, A('Pawn Spark'), M, 2], [0, A('Pawn Wick'), M, 3], [1, 'Mirror Force', S, 0, POS.FACEDOWN_DEFENSE], [1, 'Mystical Elf', H]],
+    { extra: [A('Mantri')], deck: [A('Pawn Soot')], refuse: [A('Raja')] });
+  t.use(A('Raja'), { desc: 1, col: [0], pick: [A('Pawn Wick')] });
+  t.synchro(A('Mantri'), { pick: [A('Pawn Soot')] });
+  const made = inc(t.m(0), A('Mantri')), soot = inc(t.m(0), A('Pawn Soot'));
+  t.end(); t.summon('Mystical Elf', { chain: [A('Mantri')] });
+  return check([[made, 'no Mantri'], [soot, 'Soot not Summoned: ' + t.m(0)], [t.st(1)[0] === A('Pawn Wick'), 'Wick did not drop: ' + t.st(1)], [inc(t.gy(1), 'Mirror Force'), 'no capture']]);
+});
+test('v5: Vimana, used for Maharani, puts a Pawn from the GY on their field', () => {
+  const t = new Table([[0, A('Vimana'), M, 1], [0, A('Pawn Spark'), M, 2], [0, A('Pawn Soot'), G]], { extra: [A('Maharani')] });
+  t.synchro(A('Maharani'), { pick: [A('Pawn Soot')] });
+  const s = t.h.snapshot(0).players[1].mzone.find((c) => c && name(c.code) === A('Pawn Soot'));
+  return check([[inc(t.m(0), A('Maharani')), 'no Maharani'], [!!s, 'Soot not on their field: ' + t.m(1)], [s?.owner === 0, 'wrong owner']]);
+});
+test('v5: Ashva, used as Synchro Material, brings a Pawn from the Deck', () => {
+  const t = new Table([[0, A('Ashva'), M, 1], [0, A('Pawn Wick'), M, 3]], { extra: [A('Turaga')], deck: [A('Pawn Ember')] });
+  t.synchro(A('Turaga'), { pick: [A('Pawn Ember')] });
+  return check([[inc(t.m(0), A('Pawn Ember')) || inc(t.st(1), A('Pawn Ember')), 'Ember not Summoned: ' + t.m(0)]]); // Ashva, revived by Ember, may jump Ember straight away
+});
+test('v5: Ratha, used as Synchro Material, finds Raja in the Deck', () => {
+  const t = new Table([[0, A('Ratha'), M, 1], [0, A('Pawn Spark'), M, 2]], { extra: [A('Vimana')], deck: [A('Raja')] });
+  t.synchro(A('Vimana'));
+  return check([[inc(t.hand(0), A('Raja')), 'Raja not added']]);
+});
+test('v5: the ladder. Wick alone climbs Turaga, Airavata, Mantri, then a second Airavata', () => {
+  const t = new Table([[0, A('Pawn Wick'), H]], { deck: [A('Pawn Spark'), A('Raja'), A('Ashva'), A('Pawn Ember'), A('Gaja'), A('Pawn Soot')],
+    extra: [A('Turaga'), A('Airavata'), A('Airavata'), A('Mantri'), A('Vimana'), A('Maharani')], refuse: [A('Raja')] });
+  t.summon(A('Pawn Wick'), { pick: [A('Pawn Spark'), A('Raja')] });
+  t.use(A('Raja'), { pick: [A('Ashva')] });
+  t.use(A('Raja'), { col: [2], pick: [A('Pawn Wick')] });
+  t.use(A('Ashva'), { col: [4, 2], pick: [A('Pawn Wick')] });
+  t.synchro(A('Turaga'), { pick: [A('Pawn Spark'), A('Ashva'), A('Pawn Ember'), A('Ashva'), A('Pawn Spark')] });
+  const step1 = t.m(0).filter(Boolean).sort().join(', ');
+  t.synchro(A('Airavata'), { pick: [A('Pawn Spark'), A('Turaga'), A('Gaja')] });
+  t.synchro(A('Mantri'), { pick: [A('Pawn Ember'), A('Airavata'), A('Pawn Spark')] });
+  t.synchro(A('Airavata'), { pick: [A('Pawn Spark'), A('Gaja')] });
+  const field = t.m(0).filter(Boolean).sort();
+  return check([[step1 === [A('Ashva'), A('Pawn Ember'), A('Pawn Spark'), A('Turaga')].sort().join(', '), 'after Turaga: ' + step1],
+    [inc(field, A('Mantri')) && inc(field, A('Airavata')) && inc(field, A('Ashva')), 'end board: ' + field], [t.st(1)[2] === A('Pawn Wick'), 'Wick not in their back row: ' + t.st(1)]]);
 });
 test('Vimana stops monsters in the same column as a back-row Pawn from using effects', () => {
   const t = new Table([[0, A('Ashva'), H], [0, A('Vimana'), M, 4], [0, A('Pawn Spark'), M, 2], [1, 'Cyber-Stein', M, 2], [1, 'Cyber-Stein', M, 4]], { extra2: ['Blue-Eyes Ultimate Dragon'] });

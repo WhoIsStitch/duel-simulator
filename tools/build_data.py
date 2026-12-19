@@ -29,23 +29,24 @@ RACE = dict(Warrior=1, Fiend=8, Pyro=128)
 
 AGNI, PAWN, BOOGIE, BASE = 0xfa0, 0x1fa0, 0xfa1, 912000000
 TOKEN_CODE = 912000199  # Boogie Token
-SETS = {'AGNI': (0, 16), 'BOOG': (100, 17)}  # set code prefix: (card number offset, cards expected, counting the Token)
+SETS = {'AGNI': (0, 17), 'BOOG': (100, 17)}  # set code prefix: (card number offset, cards expected, counting the Token)
 PROMPTS = {
     'Agniranga Raja': ['Add 1 "Agniranga" monster from your Deck to your hand?', "Move a Pawn to your opponent's Monster Zone",
                        "Move a Pawn to their Spell & Trap Zone", 'Promote a Pawn'],
     'Agniranga Pawn Spark': ['Add 1 "Agniranga" Spell/Trap', 'Draw 1 card'],
     'Agniranga Pawn Wick': ['Special Summon an "Agniranga Pawn" from your Deck', 'Add 1 "Agniranga Pawn" from your Deck'],
-    'Agniranga Pawn Ember': ['Add an "Agniranga" monster from your GY to your hand', 'Special Summon from your GY'],
+    'Agniranga Pawn Ember': ['Special Summon a non-Tuner from your GY', 'Add an "Agniranga" monster from your GY to your hand'],
     'Agniranga Pawn Soot': ["Special Summon this card to your opponent's field", 'Negate the effects of a face-up card'],
     'Agniranga Rani': ['Special Summon this card from your hand', 'Apply 1 of these effects', 'Add 1 "Agniranga Pawn" from your Deck',
                        "Return 1 of your Pawns from your opponent's field to the hand"],
     'Agniranga Maharani': ['Equip an opponent\'s monster to this card', 'Spend a Pawn to negate the activation', 'Special Summon "Agniranga Rani"'],
-    'Agniranga Ashva': ['Special Summon this card from your hand', "Jump a Pawn to your opponent's Spell & Trap Zone"],
+    'Agniranga Ashva': ['Special Summon this card from your hand', "Jump a Pawn to your opponent's Spell & Trap Zone", 'Special Summon a Pawn from your Deck'],
     'Agniranga Gaja': ['Special Summon this card from your hand', 'Destroy a card in a column next to a Pawn'],
-    'Agniranga Ratha': ['Special Summon this card from your hand', 'Add "Agniranga Raja" from your GY to your hand'],
+    'Agniranga Ratha': ['Special Summon this card from your hand', 'Add "Agniranga Raja" from your Deck or GY to your hand'],
     'Agniranga Turaga': ['Return a card to the hand, or Special Summon a Pawn', "Jump a Pawn to your opponent's Spell & Trap Zone"],
-    'Agniranga Airavata': ['Negate the activation', 'Add 1 "Agniranga" Spell/Trap from your GY'],
-    'Agniranga Vimana': ['Banish 1 card your opponent controls'],
+    'Agniranga Airavata': ['Negate the activation', 'Special Summon a non-Tuner from your Deck'],
+    'Agniranga Vimana': ['Banish 1 card your opponent controls', "Special Summon a Pawn to your opponent's field"],
+    'Agniranga Mantri': ['Special Summon a Pawn from your Deck or GY', "Drop a Pawn into their Spell & Trap Zone"],
     'Agniranga Promotion': ['Promote a Pawn', "Move a Pawn to their Spell & Trap Zone"],
     'Agniranga Castling': ['Place "Agniranga Raja" in your Field Zone', 'Special Summon "Agniranga Ratha"?'],
     'Agniranga Gambit': ['Send a Pawn to the GY and banish a card', 'Add an "Agniranga Pawn" from your GY to your hand'],

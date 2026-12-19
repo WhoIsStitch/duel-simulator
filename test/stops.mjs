@@ -10,6 +10,7 @@ export function score(s, { cards, name, blank = 'Dark Magician' }) {
   let gate = back + (raja && ours(foe.mzone) ? 1 : 0); // Raja moves one into the back row in their Standby Phase
   const why = [];
   if (m.includes(A + 'Airavata')) why.push('Airavata negate');
+  if (m.includes(A + 'Mantri') && ours(foe.mzone)) why.push('Mantri drops a Pawn and captures');
   if (m.includes(A + 'Maharani')) why.push('Maharani equip');
   if (m.includes('Infernoble Knight Emperor Charles')) why.push(m.includes(A + 'Maharani') ? 'Charles destroys when Maharani equips' : 'Charles destroys in the End Phase');
   if (has('Gambit') && home) { why.push('Gambit'); home--; } else if (has('Gambit') && theirs > 1) { why.push('Gambit'); theirs--; } // keeps the last Pawn for something else

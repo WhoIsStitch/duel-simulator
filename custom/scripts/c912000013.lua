@@ -12,7 +12,7 @@ function s.initial_effect(c)
 	e1:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_O)
 	e1:SetProperty(EFFECT_FLAG_DELAY+EFFECT_FLAG_CARD_TARGET)
 	e1:SetCode(EVENT_SPSUMMON_SUCCESS)
-	e1:SetCountLimit(1,id)
+	e1:SetCountLimit(1,{id,0})
 	e1:SetTarget(s.rmtg)
 	e1:SetOperation(s.rmop)
 	c:RegisterEffect(e1)
@@ -24,6 +24,8 @@ function s.initial_effect(c)
 	e2:SetTargetRange(0,LOCATION_MZONE)
 	e2:SetTarget(s.actlimit)
 	c:RegisterEffect(e2)
+	--If sent to the GY as Synchro Material: Special Summon 1 "Agniranga Pawn" from your GY to your opponent's field
+	Agniranga.AddSynchroMaterialTrigger(c,id,1,CATEGORY_SPECIAL_SUMMON,s.sptg,s.spop)
 end
 s.listed_series={SET_AGNIRANGA}
 s.material_setcode={SET_AGNIRANGA}
@@ -45,4 +47,18 @@ function s.actlimit(e,c)
 	if seq==5 then seq=1 elseif seq==6 then seq=3 end
 	local sc=Duel.GetFieldCard(c:GetControler(),LOCATION_SZONE,seq)
 	return sc and sc:IsFaceup() and sc:IsSetCard(SET_AGNIRANGA)
+end
+function s.spfilter(c,e,tp)
+	return c:IsSetCard(SET_AGNIRANGA_PAWN) and c:IsMonster() and c:IsCanBeSpecialSummoned(e,0,tp,false,false,POS_FACEUP_DEFENSE,1-tp)
+end
+function s.sptg(e,tp,eg,ep,ev,re,r,rp,chk)
+	if chk==0 then return Duel.GetLocationCount(1-tp,LOCATION_MZONE,tp)>0
+		and Duel.IsExistingMatchingCard(s.spfilter,tp,LOCATION_GRAVE,0,1,nil,e,tp) end
+	Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,LOCATION_GRAVE)
+end
+function s.spop(e,tp,eg,ep,ev,re,r,rp)
+	if Duel.GetLocationCount(1-tp,LOCATION_MZONE,tp)<=0 then return end
+	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
+	local g=Duel.SelectMatchingCard(tp,aux.NecroValleyFilter(s.spfilter),tp,LOCATION_GRAVE,0,1,1,nil,e,tp)
+	if #g>0 then Duel.SpecialSummon(g,0,tp,1-tp,false,false,POS_FACEUP_DEFENSE) end
 end
