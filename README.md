@@ -1,5 +1,7 @@
 # Duel Simulator
 
+**Play it here: https://whoisstitch.github.io/duel-simulator/**
+
 Play Yu-Gi-Oh! against a friend in your browser, with the custom Agniranga and Boogie Down archetypes and almost 15,000 cards. There's nothing to install, and the rules are handled for you.
 
 ## Play a friend
@@ -27,7 +29,7 @@ To practise alone, press **Play the bot**. It knows the rules but isn't good at 
 ## On a phone or tablet
 Hold your phone **sideways**: the duel only works that way round, and the page asks you to turn it. Starting a duel on a phone goes full screen where the browser allows it.
 
-To play on a phone at home, double-click **Start Duel Simulator.bat** on the computer. The window shows an address such as `http://192.168.1.20:8790`; open that on the phone, on the same Wi-Fi. Allow Python through the Windows firewall if asked. To keep it on the phone's home screen, use the browser's **Add to Home screen**. A phone away from home needs the simulator put online, for example on GitHub Pages.
+To play on a phone at home, double-click **Start Duel Simulator.bat** on the computer. The window shows an address such as `http://192.168.1.20:8790`; open that on the phone, on the same Wi-Fi. Allow Python through the Windows firewall if asked. To keep it on the phone's home screen, use the browser's **Add to Home screen**. Away from home, just open https://whoisstitch.github.io/duel-simulator/ on the phone.
 
 ## Decks
 - **Agniranga:** the pure custom deck, with hand traps but no partner archetype.
@@ -41,6 +43,7 @@ You can build your own, or bring one in with **Import YDK**. Duels are single ga
 ## Good to know
 - The duel runs in the browser of whoever opened the room, so a cheater who opened it could look at your hand. Play with people you trust.
 - The two browsers connect directly. A free public PeerJS server introduces them, and a strict firewall or VPN can block the connection.
+- The card fonts aren't stored here either, so online the cards use ordinary fonts.
 - Official card art isn't stored here. It's loaded from ygoprodeck.com while you play, and you can turn that off in Settings.
 
 ## For developers
