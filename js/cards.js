@@ -7,12 +7,25 @@ export let STR = { system: {}, victory: {}, counter: {}, setname: {} };
 let ownArt = new Set();
 
 export async function loadData(onProgress) {
-  const get = async (url) => { const r = await fetch(url); if (!r.ok) throw new Error(`${url} could not be loaded (${r.status})`); return r.json(); };
+  const get = (url) => getJSON(url);
   const [cards, strings, art] = await Promise.all([get('data/cards.json'), get('data/strings.json'), get('custom/art/index.json').catch(() => [])]);
   for (const c of cards) DB.set(c[F.CODE], c);
   STR = strings; ownArt = new Set(art); onProgress?.(1);
 }
 
+// GitHub Pages sometimes answers 503 for a moment, so a failed request is tried again before giving up.
+export async function getJSON(url, tries = 3) {
+  for (let i = 1; ; i++) {
+    try {
+      const r = await fetch(url);
+      if (r.ok) return await r.json();
+      if (i >= tries) throw new Error(`${url} could not be loaded (${r.status})`);
+    } catch (e) {
+      if (i >= tries) throw e;
+    }
+    await new Promise((done) => setTimeout(done, 400 * i));
+  }
+}
 export const isCustom = (code) => code >= 912000000 && code < 913000000;
 export const cardName = (code) => DB.get(code)?.[F.NAME] ?? (code ? 'Card ' + code : 'Face-down card');
 export const sys = (id, ...args) => fill(STR.system[id] ?? '', args);

@@ -1,6 +1,6 @@
 // Screens, decks, settings and the duel session (with a friend or against the practice opponent).
 import { LOC, MSG, F, EXTRA_TYPES, TYPE, PHASE_NAMES, baseCode } from './const.js';
-import { DB, loadData, face, infoHTML, cardName, search, setOfficialArt, artFor, sys, STR, frameOf, forgetFaces } from './cards.js';
+import { DB, loadData, face, infoHTML, cardName, search, setOfficialArt, artFor, sys, STR, frameOf, forgetFaces, getJSON } from './cards.js';
 import { Board } from './board.js';
 import { Prompter } from './prompts.js';
 import { Bot } from './bot.js';
@@ -289,8 +289,8 @@ function fromLink() { const m = /join=([A-Za-z0-9]{6})/.exec(location.hash); if 
 
 try {
   setText(prefs.text); setVolume(prefs.volume); setOfficialArt(prefs.art);
-  const list = fetch('decks/index.json').then((r) => r.json()).then((ids) => Promise.all(ids.map((id) => fetch(`decks/${id}.json`).then((r) => r.json()).then((d) => ({ id, ...d })))));
-  const [built] = await Promise.all([list, loadData()]);
+  const list = getJSON('decks/index.json').then((ids) => Promise.all(ids.map((id) => getJSON(`decks/${id}.json`).then((d) => ({ id, ...d }), (e) => { console.error(e); return null; }))));
+  const [built] = await Promise.all([list.then((ds) => ds.filter(Boolean)), loadData()]);
   for (const d of built) decks.set(d.id, d); for (const d of store.get('decks', [])) decks.set(d.id, { ...d, own: true });
   if (!decks.has(prefs.deck)) prefs.deck = built[0].id; wire(); home(); fromLink(); $('#boot').remove();
 } catch (e) { $('#boot p').textContent = "The simulator couldn't load. " + e.message; console.error(e); }
