@@ -88,14 +88,46 @@ function discoArt(n) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640" viewBox="0 0 400 400"><rect width="400" height="400" fill="${dark}"/><g fill="${neon}" opacity=".35">${dots}</g><circle cx="200" cy="210" r="118" fill="none" stroke="${neon}" stroke-width="10"/><circle cx="200" cy="210" r="96" fill="${neon}" opacity=".18"/><text x="200" y="262" font-size="150" text-anchor="middle">${icon}</text><rect x="10" y="10" width="380" height="380" fill="none" stroke="${neon}" stroke-width="6" rx="18"/></svg>`;
   return 'data:image/svg+xml,' + encodeURIComponent(svg);
 }
+// Halcyon: a kingfisher-blue crest with one emblem for each card.
+const CREST = {
+  1: ['📯', '#0d3b5c'], 2: ['🛡️', '#124a57'], 3: ['🔱', '#0f3d6e'], 4: ['🗼', '#1b3550'], 5: ['🚩', '#0c4a6e'], 6: ['🤝', '#143d4f'], 7: ['📣', '#0e3a5a'],
+  8: ['⚔️', '#10345e'], 9: ['☀️', '#0c4359'], 10: ['🌘', '#151f45'], 11: ['👑', '#0a2f52'],
+};
+function halcyonArt(n) {
+  const [icon, dark] = CREST[n] ?? ['🐦', '#123'];
+  let waves = '';
+  for (let i = 0; i < 6; i++) waves += `<path d="M0 ${300 + i * 18} Q100 ${285 + i * 18} 200 ${300 + i * 18} T400 ${300 + i * 18}" fill="none" stroke="#7fd6ff" stroke-width="4" opacity="${0.5 - i * 0.07}"/>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640" viewBox="0 0 400 400"><rect width="400" height="400" fill="${dark}"/><circle cx="200" cy="170" r="150" fill="#f6b04a" opacity=".22"/>${waves}<path d="M200 60 L300 100 L290 230 Q260 300 200 330 Q140 300 110 230 L100 100 Z" fill="#1f8fc4" stroke="#ffd27a" stroke-width="8"/><text x="200" y="245" font-size="120" text-anchor="middle">${icon}</text><rect x="10" y="10" width="380" height="380" fill="none" stroke="#ffd27a" stroke-width="6" rx="10"/></svg>`;
+  return 'data:image/svg+xml,' + encodeURIComponent(svg);
+}
+// Ace♡Soul and Alia Terra: warm stained glass for the bound "Ace♡Soul" cards, grey forest and teal lights for the rest.
+const BIGTOP = {
+  1: '🗡️', 2: '🃏', 3: '🕯️', 4: '🎭', 5: '🕸️', 6: '📦', 7: '🎪', 8: '♥️', 9: '🚪', 10: '🔔',
+  11: '🎭', 12: '🐉', 13: '🔔', 14: '🦂', 15: '🐙', 16: '🔔', 17: '🐙', 18: '🎟️', 19: '🔁', 20: '🎩',
+};
+const SOUL_CARDS = new Set([1, 2, 11, 12, 13, 14, 15]);
+function bigTopArt(n) {
+  const icon = BIGTOP[n] ?? '🎪', warm = SOUL_CARDS.has(n);
+  const [bg, glow, edge] = warm ? ['#3a0d14', '#ff9a3c', '#f3c969'] : ['#1d2426', '#4fe3d0', '#9fb3b0'];
+  let stripes = '';
+  for (let i = 0; i < 8; i++) stripes += `<path d="M200 40 L${i * 50} 400 L${i * 50 + 25} 400 Z" fill="${warm ? '#c0263a' : '#3b4a4c'}" opacity=".35"/>`;
+  let lights = '';
+  for (let i = 0; i < 14; i++) lights += `<circle cx="${(i * 97) % 380 + 10}" cy="${(i * 61) % 360 + 20}" r="${3 + (i % 3)}" fill="${glow}" opacity=".7"/>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640" viewBox="0 0 400 400"><rect width="400" height="400" fill="${bg}"/>${stripes}${lights}<circle cx="200" cy="215" r="112" fill="${glow}" opacity=".18"/><text x="200" y="265" font-size="140" text-anchor="middle">${icon}</text><rect x="10" y="10" width="380" height="380" fill="none" stroke="${edge}" stroke-width="6" rx="14"/></svg>`;
+  return 'data:image/svg+xml,' + encodeURIComponent(svg);
+}
 export function setCodeOf(code) {
   if (!isCustom(code)) return '';
   const n = code % 1000;
+  if (n >= 300) return 'ACES-EN' + String(n - 300).padStart(3, '0');
+  if (n >= 200) return 'HALC-EN' + String(n - 200).padStart(3, '0');
   return n >= 100 ? (n === 199 ? 'BOOG-ENTKN' : 'BOOG-EN' + String(n - 100).padStart(3, '0')) : 'AGNI-EN' + String(n).padStart(3, '0');
 }
 const artCache = new Map();
 function labelArt(code) {
   if (artCache.has(code)) return artCache.get(code);
+  if (code % 1000 >= 300) { const u = bigTopArt(code % 1000 - 300); artCache.set(code, u); return u; }
+  if (code % 1000 >= 200) { const u = halcyonArt(code % 1000 - 200); artCache.set(code, u); return u; }
   if (code % 1000 >= 100) { const u = discoArt(code % 1000 - 100); artCache.set(code, u); return u; }
   const [piece, charm, dark, light] = PIECES[code % 1000] ?? ['♟', '🎴', '#444', '#ddd'];
   let rays = '';

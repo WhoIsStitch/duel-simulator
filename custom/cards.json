@@ -19,7 +19,7 @@
   "atk": "200",
   "def": "0",
   "setCode": "AGNI-EN002",
-  "effect": "If you control an \"Agniranga\" monster: You can Special Summon this card from your hand, also you cannot Special Summon from the Extra Deck for the rest of this turn, except Synchro Monsters. If this card is Normal or Special Summoned: You can add 1 \"Agniranga\" Spell/Trap from your Deck to your hand, also you cannot Special Summon from the Extra Deck for the rest of this turn, except Synchro Monsters. If this card is sent from your opponent's Spell & Trap Zone to the GY: You can draw 1 card. Only this card's owner can use it as material for a Fusion, Synchro, Xyz, or Link Summon. You can only use each effect of \"Agniranga Pawn Spark\" once per turn."
+  "effect": "If you control an \"Agniranga\" monster: You can Special Summon this card from your hand. If this card is Normal or Special Summoned: You can add 1 \"Agniranga\" Spell/Trap from your Deck to your hand. If this card is sent from your opponent's Spell & Trap Zone to the GY: You can draw 1 card. Only this card's owner can use it as material for a Fusion, Synchro, Xyz, or Link Summon. You cannot Special Summon from the Extra Deck, except Synchro Monsters, the turn you activate an effect of \"Agniranga Pawn Spark\". You can only use each effect of \"Agniranga Pawn Spark\" once per turn."
  },
  {
   "frame": "effect",
@@ -34,7 +34,7 @@
   "atk": "0",
   "def": "200",
   "setCode": "AGNI-EN003",
-  "effect": "If this card is Normal or Special Summoned: You can Special Summon 1 \"Agniranga Pawn\" monster from your Deck, except \"Agniranga Pawn Wick\", also you cannot Special Summon from the Extra Deck for the rest of this turn, except Synchro Monsters. If this card is Normal Summoned: You can add 1 \"Agniranga Raja\" from your Deck to your hand. If this card is sent from your opponent's Spell & Trap Zone to the GY: You can add 1 \"Agniranga Pawn\" monster from your Deck to your hand. Only this card's owner can use it as material for a Fusion, Synchro, Xyz, or Link Summon. You can only use each effect of \"Agniranga Pawn Wick\" once per turn."
+  "effect": "If this card is Normal or Special Summoned: You can Special Summon 1 \"Agniranga Pawn\" monster from your Deck, except \"Agniranga Pawn Wick\". If this card is Normal Summoned: You can add 1 \"Agniranga Raja\" from your Deck to your hand. If this card is sent from your opponent's Spell & Trap Zone to the GY: You can add 1 \"Agniranga Pawn\" monster from your Deck to your hand. Only this card's owner can use it as material for a Fusion, Synchro, Xyz, or Link Summon. You cannot Special Summon from the Extra Deck, except Synchro Monsters, the turn you activate an effect of \"Agniranga Pawn Wick\". You can only use each effect of \"Agniranga Pawn Wick\" once per turn."
  },
  {
   "frame": "effect",
@@ -411,5 +411,396 @@
   "def": "0",
   "effect": "Special Summoned by the effect of a \"Boogie Down\" card. Cannot be used as material for a Fusion, Synchro, Xyz, or Link Summon. (Max. 3 per field.)",
   "setCode": "BOOG-ENTKN"
+ },
+ {
+  "frame": "effect",
+  "attribute": "WIND",
+  "level": 5,
+  "race": "Warrior",
+  "abilities": [
+   "Tuner",
+   "Effect"
+  ],
+  "name": "Halcyon Herald",
+  "atk": "1800",
+  "def": "1500",
+  "effect": "If you control no monsters, or control a \"Halcyon\" monster: You can Special Summon this card from your hand. If this card is Normal or Special Summoned: You can add 1 \"Halcyon\" monster from your Deck to your hand, except \"Halcyon Herald\". If this card is used as material for the Synchro or Xyz Summon of a \"Halcyon\" monster: You can Special Summon 1 Level 5 \"Halcyon\" monster from your Deck in Defense Position, except \"Halcyon Herald\". You cannot Special Summon from the Extra Deck, except Xyz or Synchro Monsters, the turn you activate an effect of \"Halcyon Herald\". You can only use each effect of \"Halcyon Herald\" once per turn.",
+  "setCode": "HALC-EN001"
+ },
+ {
+  "frame": "effect",
+  "attribute": "WIND",
+  "level": 5,
+  "race": "Warrior",
+  "abilities": [
+   "Effect"
+  ],
+  "name": "Halcyon Squire",
+  "atk": "1500",
+  "def": "2100",
+  "effect": "If you control a \"Halcyon\" monster: You can Special Summon this card from your hand. If this card is Normal or Special Summoned: You can Special Summon 1 Level 5 \"Halcyon\" monster from your hand or Deck in Defense Position, except \"Halcyon Squire\". If this card is used as material for the Synchro or Xyz Summon of a \"Halcyon\" monster: You can Special Summon 1 Level 5 \"Halcyon\" monster from your GY in Defense Position, except \"Halcyon Squire\". You cannot Special Summon from the Extra Deck, except Xyz or Synchro Monsters, the turn you activate an effect of \"Halcyon Squire\". You can only use each effect of \"Halcyon Squire\" once per turn.",
+  "setCode": "HALC-EN002"
+ },
+ {
+  "frame": "effect",
+  "attribute": "WIND",
+  "level": 5,
+  "race": "Warrior",
+  "abilities": [
+   "Effect"
+  ],
+  "name": "Halcyon Lancer",
+  "atk": "2400",
+  "def": "1200",
+  "effect": "If your opponent controls a monster, or you control a \"Halcyon\" Xyz or Synchro Monster: You can Special Summon this card from your hand. If this card is Normal or Special Summoned: You can add 1 \"Halcyon\" Spell/Trap from your Deck to your hand. If this card is used as material for the Synchro or Xyz Summon of a \"Halcyon\" monster: You can draw 1 card. You cannot Special Summon from the Extra Deck, except Xyz or Synchro Monsters, the turn you activate an effect of \"Halcyon Lancer\". You can only use each effect of \"Halcyon Lancer\" once per turn.",
+  "setCode": "HALC-EN003"
+ },
+ {
+  "frame": "effect",
+  "attribute": "WIND",
+  "level": 5,
+  "race": "Warrior",
+  "abilities": [
+   "Effect"
+  ],
+  "name": "Halcyon Sentinel",
+  "atk": "1000",
+  "def": "2500",
+  "effect": "During your opponent's turn, if you control a \"Halcyon\" monster (Quick Effect): You can Special Summon this card from your hand, then you can Xyz Summon 1 \"Halcyon\" Xyz Monster using monsters you control as material. If this card is used as material for the Synchro or Xyz Summon of a \"Halcyon\" monster: You can add 1 \"Halcyon\" monster from your GY to your hand, except \"Halcyon Sentinel\". You can only use each effect of \"Halcyon Sentinel\" once per turn.",
+  "setCode": "HALC-EN004"
+ },
+ {
+  "frame": "spell",
+  "spellType": "Field",
+  "name": "Halcyon Banner",
+  "effect": "When this card is activated: You can add 1 \"Halcyon\" monster from your Deck to your hand. \"Halcyon\" monsters you control gain 300 ATK. You can only activate 1 \"Halcyon Banner\" per turn.",
+  "setCode": "HALC-EN005"
+ },
+ {
+  "frame": "trap",
+  "name": "Halcyon Oath",
+  "effect": "Special Summon 2 Level 5 \"Halcyon\" monsters with different names from your hand and/or Deck in Defense Position, then you can Xyz Summon 1 \"Halcyon\" Xyz Monster using only those 2 monsters as material. If your opponent controls a monster and you control no cards, you can activate this card from your hand. You can only activate 1 \"Halcyon Oath\" per turn.",
+  "setCode": "HALC-EN006"
+ },
+ {
+  "frame": "spell",
+  "spellType": "Quick-Play",
+  "name": "Halcyon Rally",
+  "effect": "Target 1 face-up card your opponent controls; negate its effects until the end of this turn, then, if you control a \"Halcyon\" Xyz or Synchro Monster, you can destroy it. You can only activate 1 \"Halcyon Rally\" per turn.",
+  "setCode": "HALC-EN007"
+ },
+ {
+  "frame": "xyz",
+  "attribute": "WIND",
+  "level": 5,
+  "race": "Warrior",
+  "abilities": [
+   "Effect"
+  ],
+  "name": "Halcyon Paladin Aster",
+  "atk": "2500",
+  "def": "2000",
+  "effect": "2 Level 5 monsters\nIf this card is Xyz Summoned: You can Special Summon 1 Level 5 \"Halcyon\" monster from your hand or GY in Defense Position. When your opponent activates a card or effect (Quick Effect): You can detach 1 material from this card; negate the activation, and if you do, destroy that card. You can only use each effect of \"Halcyon Paladin Aster\" once per turn.",
+  "setCode": "HALC-EN008"
+ },
+ {
+  "frame": "xyz",
+  "attribute": "WIND",
+  "level": 5,
+  "race": "Warrior",
+  "abilities": [
+   "Effect"
+  ],
+  "name": "Halcyon Warden Corona",
+  "atk": "2800",
+  "def": "2400",
+  "effect": "2 Level 5 monsters\nIf this card is Xyz Summoned: You can Special Summon 1 Level 5 \"Halcyon\" monster from your Deck in Defense Position. During your opponent's turn (Quick Effect): You can detach 1 material from this card, then target 1 card your opponent controls; return it to the hand. You can only use each effect of \"Halcyon Warden Corona\" once per turn.",
+  "setCode": "HALC-EN009"
+ },
+ {
+  "frame": "xyz",
+  "attribute": "WIND",
+  "level": 5,
+  "race": "Warrior",
+  "abilities": [
+   "Effect"
+  ],
+  "name": "Halcyon Knight Eclipse",
+  "atk": "2200",
+  "def": "2600",
+  "effect": "2 Level 5 monsters\nIf this card is Xyz Summoned: You can target 1 \"Halcyon\" monster in your GY; attach it to this card as material. During your opponent's turn (Quick Effect): You can detach 1 material from this card, then target 1 face-up monster your opponent controls; banish it. You can only use each effect of \"Halcyon Knight Eclipse\" once per turn.",
+  "setCode": "HALC-EN010"
+ },
+ {
+  "frame": "synchro",
+  "attribute": "WIND",
+  "level": 10,
+  "race": "Warrior",
+  "abilities": [
+   "Effect"
+  ],
+  "name": "Halcyon Sovereign Solstice",
+  "atk": "3000",
+  "def": "2500",
+  "effect": "1 Tuner + 1+ non-Tuner monsters\nIf this card is Synchro Summoned: You can add 1 \"Halcyon\" Spell/Trap from your Deck to your hand. When your opponent would Summon a monster(s) (Quick Effect): You can negate the Summon, and if you do, destroy that monster(s). You can only use each effect of \"Halcyon Sovereign Solstice\" once per turn.",
+  "setCode": "HALC-EN011"
+ },
+ {
+  "frame": "effect",
+  "attribute": "DARK",
+  "level": 4,
+  "race": "Zombie",
+  "abilities": [
+   "Effect"
+  ],
+  "atk": "2100",
+  "def": "900",
+  "name": "Ace♡Soul - Salome",
+  "effect": "You can discard 1 card; Special Summon this card from your hand. If this card is Normal or Special Summoned: You can send 1 \"Ace♡Soul\" or \"Alia Terra\" monster from your Deck to the GY, also you cannot Special Summon from the Extra Deck for the rest of this turn, except Zombie monsters. If this card is sent to the GY as Fusion Material: You can draw 1 card. You can only use each effect of \"Ace♡Soul - Salome\" once per turn.",
+  "setCode": "ACES-EN001"
+ },
+ {
+  "frame": "effect",
+  "attribute": "DARK",
+  "level": 2,
+  "race": "Zombie",
+  "abilities": [
+   "Effect"
+  ],
+  "atk": "300",
+  "def": "300",
+  "name": "Ace♡Soul - Paperjack",
+  "effect": "If this card is sent from your Deck to the GY: You can add 1 Spell/Trap that mentions \"Ace♡Soul\" from your Deck to your hand. During either player's Main Phase (Quick Effect): You can discard this card; Fusion Summon 1 \"Ace♡Soul\" Fusion Monster from your Extra Deck, by banishing Fusion Materials mentioned on it from your GY, including this card. You can only use each effect of \"Ace♡Soul - Paperjack\" once per turn.",
+  "setCode": "ACES-EN002"
+ },
+ {
+  "frame": "effect",
+  "attribute": "DARK",
+  "level": 7,
+  "race": "Fairy",
+  "abilities": [
+   "Effect"
+  ],
+  "atk": "1500",
+  "def": "2100",
+  "name": "Asha of the Alia Terra",
+  "effect": "(This card is always treated as a Zombie monster.) You can discard this card; Special Summon 1 \"Alia Terra\" monster from your Deck, except \"Asha of the Alia Terra\", also you cannot Special Summon from the Extra Deck for the rest of this turn, except Zombie monsters. If you Fusion Summon a monster while this card is in your GY: You can Special Summon this card. You can only use each effect of \"Asha of the Alia Terra\" once per turn.",
+  "setCode": "ACES-EN003"
+ },
+ {
+  "frame": "effect",
+  "attribute": "DARK",
+  "level": 7,
+  "race": "Zombie",
+  "abilities": [
+   "Effect"
+  ],
+  "atk": "1800",
+  "def": "2750",
+  "name": "Masquerade of the Alia Terra",
+  "effect": "If you control a Zombie monster, you can Special Summon this card (from your hand). You can only Special Summon \"Masquerade of the Alia Terra\" once per turn this way. If this card is Normal or Special Summoned: You can Set 1 Spell/Trap that mentions \"Ace♡Soul\" directly from your Deck. If this card is sent to the GY as material for an \"Alia Terra\" or \"Ace♡Soul\" monster: You can shuffle this card into the Deck, then send 1 \"Alia Terra\" monster from your Deck to the GY. You can only use each effect of \"Masquerade of the Alia Terra\" once per turn.",
+  "setCode": "ACES-EN004"
+ },
+ {
+  "frame": "effect",
+  "attribute": "DARK",
+  "level": 7,
+  "race": "Zombie",
+  "abilities": [
+   "Effect"
+  ],
+  "atk": "200",
+  "def": "1900",
+  "name": "Lattice of the Alia Terra",
+  "effect": "If you have an \"Alia Terra\" or \"Ace♡Soul\" monster in your GY, you can Special Summon this card (from your hand). You can only Special Summon \"Lattice of the Alia Terra\" once per turn this way. If this card is used as Link Material for the Link Summon of a Zombie monster: That Link Summoned monster cannot be targeted by your opponent's card effects. You can send this card from the field to the GY; add 1 Level 7 or lower Zombie monster from your Deck to your hand, then discard 1 card, also you cannot Special Summon from the Extra Deck for the rest of this turn, except Zombie monsters. You can only use each effect of \"Lattice of the Alia Terra\" once per turn.",
+  "setCode": "ACES-EN005"
+ },
+ {
+  "frame": "effect",
+  "attribute": "DARK",
+  "level": 7,
+  "race": "Zombie",
+  "abilities": [
+   "Effect"
+  ],
+  "atk": "2500",
+  "def": "1900",
+  "name": "Conix of the Alia Terra",
+  "effect": "If this card is sent to the GY: You can reveal 1 monster in your hand; Special Summon both this card and the revealed monster. If this card is Normal or Special Summoned: You can send 1 card from your Deck to the GY, also you cannot Special Summon from the Extra Deck for the rest of this turn, except Zombie monsters. If your opponent activates a card or effect that targets an \"Alia Terra\" or \"Ace♡Soul\" monster you control, while this card is in your GY: You can banish this card; destroy that card. You can only use each effect of \"Conix of the Alia Terra\" once per turn.",
+  "setCode": "ACES-EN006"
+ },
+ {
+  "frame": "effect",
+  "attribute": "DARK",
+  "level": 7,
+  "race": "Zombie",
+  "abilities": [
+   "Effect"
+  ],
+  "atk": "2200",
+  "def": "1200",
+  "name": "Mordane of the Alia Terra",
+  "effect": "If your opponent controls more monsters than you do, you can Special Summon this card (from your hand). You can only Special Summon \"Mordane of the Alia Terra\" once per turn this way. If this card is sent to the GY as material for an \"Alia Terra\" or \"Ace♡Soul\" monster: You can target 1 Spell/Trap on the field; destroy it. You can only use this effect of \"Mordane of the Alia Terra\" once per turn.",
+  "setCode": "ACES-EN018"
+ },
+ {
+  "frame": "spell",
+  "spellType": "Field",
+  "name": "The Big Top of the Alia Terra",
+  "effect": "When this card is activated: You can add 1 \"Ace♡Soul\" or \"Alia Terra\" monster from your Deck to your hand. Once per turn, if an \"Ace♡Soul\" Fusion Monster is Fusion Summoned to your field: You can target 1 of your banished Zombie monsters; return it to the GY. You can only activate 1 \"The Big Top of the Alia Terra\" per turn.",
+  "setCode": "ACES-EN007"
+ },
+ {
+  "frame": "spell",
+  "spellType": "Normal",
+  "name": "Dealt the Ace of Hearts",
+  "effect": "Add 1 \"Ace♡Soul\" or \"Alia Terra\" monster from your Deck to your hand, also you cannot Special Summon from the Extra Deck for the rest of this turn, except Zombie monsters. You can only activate 1 \"Dealt the Ace of Hearts\" per turn.",
+  "setCode": "ACES-EN008"
+ },
+ {
+  "frame": "spell",
+  "spellType": "Quick-Play",
+  "name": "Crossing Into Alia Terra",
+  "effect": "Fusion Summon 1 \"Ace♡Soul\" Fusion Monster from your Extra Deck, using monsters from your hand or field as Fusion Material, and/or by banishing monsters from your GY as Fusion Material. You can banish this card from your GY; add 1 \"Ace♡Soul - Salome\" from your Deck or GY to your hand. You can only use each effect of \"Crossing Into Alia Terra\" once per turn.",
+  "setCode": "ACES-EN009"
+ },
+ {
+  "frame": "trap",
+  "trapType": "Normal",
+  "name": "Submerged Choir of the Alia Terra",
+  "effect": "When your opponent activates a card or effect that targets a Zombie monster you control, or activates a monster effect while you control an \"Ace♡Soul\" Fusion Monster: Negate the activation, then you can Link Summon 1 Zombie Link Monster, using monsters you control as material. You can only activate 1 \"Submerged Choir of the Alia Terra\" per turn.",
+  "setCode": "ACES-EN010"
+ },
+ {
+  "frame": "trap",
+  "trapType": "Continuous",
+  "name": "Encore of the Alia Terra",
+  "effect": "During the Main Phase: You can banish 1 Zombie monster from your GY; Special Summon 1 \"Alia Terra\" monster from your hand in Defense Position. If an \"Ace♡Soul\" Fusion Monster you control leaves the field because of an opponent's card effect: You can send 1 \"Ace♡Soul\" or \"Alia Terra\" monster from your Deck to the GY. You can only use each effect of \"Encore of the Alia Terra\" once per turn.",
+  "setCode": "ACES-EN019"
+ },
+ {
+  "frame": "fusion",
+  "attribute": "DARK",
+  "level": 6,
+  "race": "Zombie",
+  "abilities": [
+   "Effect"
+  ],
+  "atk": "2400",
+  "def": "2000",
+  "name": "Ace♡Soul - Harlequade",
+  "effect": "1 \"Ace♡Soul\" monster + 1 \"Alia Terra\" monster\nIf this card is Special Summoned: You can add 1 \"Alia Terra\" monster from your GY to your hand. When your opponent activates a monster effect (Quick Effect): You can banish 1 Zombie monster from your GY; negate that effect. You can only use each effect of \"Ace♡Soul - Harlequade\" once per turn.",
+  "setCode": "ACES-EN011"
+ },
+ {
+  "frame": "fusion",
+  "attribute": "DARK",
+  "level": 7,
+  "race": "Zombie",
+  "abilities": [
+   "Effect"
+  ],
+  "atk": "2700",
+  "def": "2950",
+  "name": "Ace♡Soul - Vanthe",
+  "effect": "1 \"Ace♡Soul\" monster + 1+ Zombie monsters\nIf this card is Fusion Summoned: You can Set 1 Spell/Trap that mentions \"Ace♡Soul\" directly from your Deck. (Quick Effect): You can banish this card; Special Summon 1 \"Ace♡Soul\" Fusion Monster from your Extra Deck that is 1 Level lower than this card. You can only use each effect of \"Ace♡Soul - Vanthe\" once per turn.",
+  "setCode": "ACES-EN012"
+ },
+ {
+  "frame": "fusion",
+  "attribute": "DARK",
+  "level": 8,
+  "race": "Zombie",
+  "abilities": [
+   "Tuner",
+   "Effect"
+  ],
+  "atk": "3000",
+  "def": "2800",
+  "name": "Ace♡Soul - Grimnath",
+  "effect": "1 \"Ace♡Soul\" monster + 1+ Zombie monsters\nIf this card is Fusion Summoned: You can send 1 \"Ace♡Soul\" or \"Alia Terra\" monster from your Deck to the GY. (Quick Effect): You can target 1 monster in your GY; Fusion Summon 1 \"Ace♡Soul\" Fusion Monster from your Extra Deck, using this card you control and that monster as Fusion Material, and if you do, banish the monster from the GY used as Fusion Material. You can only use each effect of \"Ace♡Soul - Grimnath\" once per turn.",
+  "setCode": "ACES-EN013"
+ },
+ {
+  "frame": "fusion",
+  "attribute": "DARK",
+  "level": 8,
+  "race": "Zombie",
+  "abilities": [
+   "Tuner",
+   "Effect"
+  ],
+  "atk": "3200",
+  "def": "2500",
+  "name": "Ace♡Soul - Mordane",
+  "effect": "1 \"Ace♡Soul\" Fusion Monster + 1 Zombie monster\nIf this card is Fusion Summoned: You can target up to 2 cards on the field; destroy them. If this card is sent to the GY: You can target 2 \"Ace♡Soul\" monsters in your GY, except \"Ace♡Soul - Mordane\"; Special Summon them, but banish them when they leave the field. You can only use each effect of \"Ace♡Soul - Mordane\" once per turn.",
+  "setCode": "ACES-EN014"
+ },
+ {
+  "frame": "fusion",
+  "attribute": "DARK",
+  "level": 10,
+  "race": "Zombie",
+  "abilities": [
+   "Effect"
+  ],
+  "atk": "3500",
+  "def": "3000",
+  "name": "Ace♡Soul - Ulgrum",
+  "effect": "\"Ace♡Soul - Salome\" + 2+ Zombie monsters\nMust first be Fusion Summoned. If this card is Fusion Summoned: You can target up to 3 of your banished Zombie monsters; return them to the GY. When your opponent activates a card or effect (Quick Effect): You can banish 1 Zombie monster from your GY; negate the activation, and if you do, banish that card. You can only use each effect of \"Ace♡Soul - Ulgrum\" once per turn.",
+  "setCode": "ACES-EN015"
+ },
+ {
+  "frame": "link",
+  "attribute": "DARK",
+  "race": "Zombie",
+  "abilities": [
+   "Effect"
+  ],
+  "atk": "2300",
+  "def": "",
+  "links": [
+   "bottom",
+   "bottom_right"
+  ],
+  "name": "Alia Terra - Eldritch Grimnath",
+  "effect": "1 \"Alia Terra\" monster + 1 Zombie monster\nIf this card is Link Summoned: You can target 1 of your banished Zombie monsters; Special Summon it. Once per turn, if this card points to a Zombie Fusion Monster (Quick Effect): You can target that monster and 1 other monster in your GY; Fusion Summon 1 Zombie Fusion Monster from your Extra Deck, using only those monsters as material, and if you do, banish the monster from the GY used as Fusion Material.",
+  "setCode": "ACES-EN016"
+ },
+ {
+  "frame": "link",
+  "attribute": "DARK",
+  "race": "Zombie",
+  "abilities": [
+   "Effect"
+  ],
+  "atk": "2400",
+  "def": "",
+  "links": [
+   "top_left",
+   "top",
+   "bottom_right"
+  ],
+  "name": "Alia Terra - Ulgrum",
+  "effect": "1 \"Alia Terra\" monster + 2+ Zombie monsters\nMonsters your opponent controls that this card points to cannot be used as material for a Fusion, Synchro, Xyz, or Link Summon. If this card is Link Summoned: You can Special Summon 1 Level 7 Zombie monster from your Deck or GY. If this card is in your GY, when your opponent activates a card or effect (Quick Effect): You can shuffle 1 card from each player's GY and/or banishment into the Deck. You can only use each effect of \"Alia Terra - Ulgrum\" once per turn.",
+  "setCode": "ACES-EN017"
+ },
+ {
+  "frame": "link",
+  "attribute": "DARK",
+  "race": "Zombie",
+  "abilities": [
+   "Effect"
+  ],
+  "atk": "3000",
+  "def": "",
+  "links": [
+   "left",
+   "bottom",
+   "right"
+  ],
+  "name": "Alia Terra - Hollow Ringmaster",
+  "effect": "2+ Zombie monsters, including an \"Alia Terra\" monster\nCannot be used as Link Material. If this card is Link Summoned: You can target cards your opponent controls, up to the number of \"Ace♡Soul\" cards with different names in your GY and banishment (max. 3); shuffle them into the Deck. You can only use this effect of \"Alia Terra - Hollow Ringmaster\" once per turn.",
+  "setCode": "ACES-EN020"
  }
 ]

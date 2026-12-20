@@ -9,6 +9,14 @@ export function score(s, { cards, name, blank = 'Dark Magician' }) {
   let home = m.filter((x) => x.startsWith(A + 'Pawn')).length, theirs = front + back;
   let gate = back + (raja && ours(foe.mzone) ? 1 : 0); // Raja moves one into the back row in their Standby Phase
   const why = [];
+  const K = 'Halcyon ', mine = m.filter((x) => x.startsWith(K));
+  if (m.includes(K + 'Paladin Aster')) why.push('Aster negate');
+  if (m.includes(K + 'Sovereign Solstice')) why.push('Solstice negates a Summon');
+  if (m.includes(K + 'Warden Corona')) why.push('Corona bounce');
+  if (m.includes(K + 'Knight Eclipse')) why.push('Eclipse banish');
+  if (h.includes(K + 'Rally') || st.includes(K + 'Rally')) why.push('Rally');
+  if ((h.includes(K + 'Oath') || st.includes(K + 'Oath')) && m.filter(Boolean).length < 5) why.push('Oath makes an Xyz on their turn');
+  if (h.includes(K + 'Sentinel') && mine.length) why.push('Sentinel makes an Xyz on their turn');
   if (m.includes(A + 'Airavata')) why.push('Airavata negate');
   if (m.includes(A + 'Mantri') && ours(foe.mzone)) why.push('Mantri drops a Pawn and captures');
   if (m.includes(A + 'Maharani')) why.push('Maharani equip');

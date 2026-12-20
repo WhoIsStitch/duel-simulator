@@ -10,7 +10,30 @@ from math import comb
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 A = 'Agniranga '
 B = 'Boogie Down '
+K = 'Halcyon '
+S = 'Ace♡Soul - '
+T = ' of the Alia Terra'
 DECKS = {
+    'ace-soul': {
+        'name': 'Ace♡Soul',
+        'about': 'A dead girl with a playing card for a heart binds the horrors of a drowned circus. Zombies fill the GY, and "Ace♡Soul" Fusions turn into each other on your opponent\'s turn. From "Ace♡Soul - Tournament Build".',
+        'main': [(3, 'Asha' + T), (3, S + 'Salome'), (2, S + 'Paperjack'), (2, 'Masquerade' + T), (2, 'Conix' + T), (1, 'Lattice' + T), (2, 'Mordane' + T),
+                 (3, 'Ash Blossom & Joyous Spring'), (2, 'Mulcharmy Fuwalos'), (1, 'Nibiru, the Primal Being'),
+                 (3, 'The Big Top' + T), (3, 'Dealt the Ace of Hearts'), (3, 'Crossing Into Alia Terra'), (1, 'Terraforming'), (1, 'Foolish Burial'),
+                 (2, 'Submerged Choir' + T), (3, 'Infinite Impermanence'), (2, 'Dominus Impulse'), (1, 'Encore' + T)],
+        'extra': [(3, S + 'Vanthe'), (2, S + 'Harlequade'), (2, S + 'Mordane'), (2, S + 'Grimnath'), (2, S + 'Ulgrum'),
+                  (2, 'Alia Terra - Eldritch Grimnath'), (1, 'Alia Terra - Ulgrum'), (1, 'Alia Terra - Hollow Ringmaster')],
+        'starters': ['Asha' + T, S + 'Salome', 'The Big Top' + T, 'Dealt the Ace of Hearts', 'Conix' + T, 'Terraforming', 'Foolish Burial'],
+    },
+    'halcyon': {
+        'name': 'Halcyon',
+        'about': 'Kingfisher knights of the calm sea. Every knight is Level 5 and Summons itself from the hand, so any two make a Rank 5 Xyz or a Level 10 Synchro, and their materials keep the combo going.',
+        'main': [(3, K + 'Herald'), (3, K + 'Squire'), (3, K + 'Lancer'), (2, K + 'Sentinel'),
+                 (3, 'Ash Blossom & Joyous Spring'), (3, 'Mulcharmy Fuwalos'), (2, 'Mulcharmy Purulia'), (2, 'Nibiru, the Primal Being'), (1, 'Droll & Lock Bird'),
+                 (3, K + 'Banner'), (1, 'Terraforming'), (2, K + 'Rally'), (1, 'Called by the Grave'), (2, K + 'Oath'), (3, 'Infinite Impermanence'), (3, 'Dominus Impulse'), (3, 'Dominus Spark')],
+        'extra': [(3, K + 'Paladin Aster'), (2, K + 'Warden Corona'), (2, K + 'Knight Eclipse'), (3, K + 'Sovereign Solstice'), (1, 'Number 61: Volcasaurus')],
+        'starters': [K + 'Herald', K + 'Squire', K + 'Lancer', K + 'Banner', 'Terraforming'],
+    },
     'agniranga': {
         'name': 'Agniranga',
         'about': 'The pure chess parade, with no partner archetype. Pawns march across the board, capture backrow and promote. From "Agniranga - Tournament Build".',

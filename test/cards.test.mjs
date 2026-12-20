@@ -13,6 +13,7 @@ class Table {
     const filler = { main: [...Array(20).fill(code(FILL)), ...(opts.deck ?? []).map(code)], extra: (opts.extra ?? []).map(code) };
     this.h = newHost({
       decks: [filler, { main: [...Array(20).fill(code(FILL)), ...(opts.deck2 ?? []).map(code)], extra: (opts.extra2 ?? []).map(code) }], seed: [7, 7, 7, 7], hand: 0, noShuffle: true,
+      onLog: (x) => process.env.DBG && console.log('LOG', x),
       onUpdate: (p, u) => { this.state[p] = u.state ?? this.state[p]; if (p === 0) this.log.push(...u.events); if (u.prompt) this.prompt = u.prompt; },
     });
     for (const [p, n, location, sequence = 0, position = POS.FACEUP_ATTACK] of place) this.h.lib.duelNewCard(this.h.duel, { team: p, duelist: 0, code: code(n), controller: p, location, sequence, position });
@@ -458,6 +459,218 @@ test('Breakspin knocks a monster face-down', () => {
   t.use(B('with Disco Diva')); t.use(B('Breakspin'));
   const x = t.h.snapshot(0).players[1].mzone[2];
   return check([[x && x.position & POS.FACEDOWN, 'still face-up']]);
+});
+
+// ---- Halcyon
+const K = (n) => 'Halcyon ' + n;
+const KDECK = [K('Squire'), K('Lancer'), K('Sentinel'), K('Lancer'), K('Rally'), K('Oath'), K('Banner')];
+const KEXTRA = [K('Paladin Aster'), K('Warden Corona'), K('Knight Eclipse'), K('Sovereign Solstice')];
+function heraldLine(o = {}) {
+  const t = new Table([[0, K('Herald'), H], ...(o.foe ?? [])], { deck: KDECK, extra: KEXTRA });
+  t.use(K('Herald'), { desc: 0, pick: [K('Squire')] });
+  t.use(K('Squire'), { pick: [K('Lancer'), K('Rally')], chain: o.chain1 ?? [] });
+  t.synchro(K('Sovereign Solstice'), { pick: [K('Herald'), K('Squire'), ...(o.ashed ? [K('Lancer'), K('Herald'), K('Rally'), K('Oath')] : [K('Sentinel'), K('Herald'), K('Oath')])], chain: o.chain2 ?? [] });
+  return t;
+}
+test('Halcyon: Herald alone ends on Solstice, Aster and Corona with Rally and Oath in hand', () => {
+  const t = heraldLine();
+  t.synchro(K('Paladin Aster'), { pick: [K('Lancer'), K('Sentinel'), K('Squire'), K('Squire')] });
+  t.synchro(K('Warden Corona'), { pick: [K('Herald'), K('Squire'), K('Lancer'), K('Banner')] });
+  const m = t.m(0), h = t.hand(0);
+  return check([[inc(m, K('Sovereign Solstice')), 'no Solstice: ' + m], [inc(m, K('Paladin Aster')), 'no Aster: ' + m], [inc(m, K('Warden Corona')), 'no Corona: ' + m],
+    [inc(h, K('Rally')) && inc(h, K('Oath')), 'hand: ' + h]]);
+});
+test('Halcyon: with Ash on Squire, Herald still ends on Solstice and Aster with Rally and Oath', () => {
+  const t = heraldLine({ foe: [[1, 'Ash Blossom & Joyous Spring', H]], chain1: ['Ash Blossom & Joyous Spring'], ashed: true });
+  const ashed = inc(t.gy(1), 'Ash Blossom & Joyous Spring');
+  t.synchro(K('Paladin Aster'), { pick: [K('Herald'), K('Lancer'), K('Squire')] });
+  const m = t.m(0), h = t.hand(0);
+  return check([[ashed, 'Ash not used'], [inc(m, K('Sovereign Solstice')) && inc(m, K('Paladin Aster')), 'board: ' + m], [inc(h, K('Rally')) && inc(h, K('Oath')), 'hand: ' + h]]);
+});
+test('Halcyon: with Impermanence on Squire, Herald still ends on Solstice and Aster', () => {
+  const t = heraldLine({ foe: [[1, 'Infinite Impermanence', S, 1, POS.FACEDOWN_DEFENSE]], chain1: ['Infinite Impermanence'], ashed: true });
+  const hit = inc(t.gy(1), 'Infinite Impermanence');
+  t.synchro(K('Paladin Aster'), { pick: [K('Herald'), K('Lancer'), K('Squire')] });
+  const m = t.m(0);
+  return check([[hit, 'Impermanence not used'], [inc(m, K('Sovereign Solstice')) && inc(m, K('Paladin Aster')), 'board: ' + m]]);
+});
+test('Halcyon: Lancer cannot Summon itself on an empty board, but can when they have a monster', () => {
+  const a = new Table([[0, K('Lancer'), H]]), b = new Table([[0, K('Lancer'), H], [1, 'Dark Magician', M, 2]], { deck: [K('Rally')] });
+  b.use(K('Lancer'), { pick: [K('Rally')] });
+  return check([[a.has('activates', K('Lancer')) < 0, 'usable on an empty board'], [inc(b.m(0), K('Lancer')) && inc(b.hand(0), K('Rally')), 'b: ' + b.m(0) + ' | ' + b.hand(0)]]);
+});
+test('Halcyon: Oath from the hand going second makes an Xyz', () => {
+  const t = new Table([[0, K('Oath'), H], [1, 'Dark Magician', M, 2]], { deck: [K('Herald'), K('Lancer'), K('Squire')], extra: [K('Paladin Aster')], refuse: [K('Herald'), K('Lancer')] });
+  t.use(K('Oath'), { pick: [K('Herald'), K('Lancer'), K('Paladin Aster')] });
+  return check([[inc(t.m(0), K('Paladin Aster')), 'no Aster: ' + t.m(0)]]);
+});
+test('Halcyon: Rally negates and destroys while you control a Halcyon Synchro', () => {
+  const t = new Table([[0, K('Rally'), H], [0, K('Sovereign Solstice'), M, 2], [1, 'Messenger of Peace', S, 2]]);
+  t.use(K('Rally'), { pick: ['Messenger of Peace'] });
+  return check([[inc(t.gy(1), 'Messenger of Peace'), 'not destroyed: ' + t.st(1)]]);
+});
+function knights(xyz) {
+  const t = new Table([[0, K('Herald'), M, 1], [0, K('Squire'), M, 2], [1, 'Dark Magician', M, 2]], { extra: [xyz], refuse: [K('Herald'), K('Squire')], deck2: ['Effect Veiler', 'Pot of Greed'] });
+  t.synchro(xyz, { pick: [K('Herald'), K('Squire')] });
+  return t;
+}
+test('Halcyon: Aster negates and destroys an opponent\'s card on their turn', () => {
+  const t = knights(K('Paladin Aster')); t.end();
+  t.use('Pot of Greed', { chain: [K('Paladin Aster')] });
+  return check([[inc(t.gy(1), 'Pot of Greed'), 'Pot was not negated: ' + t.gy(1)], [t.hand(1).length < 7, 'they drew 2: ' + t.hand(1).length]]);
+});
+test('Halcyon: Solstice negates an opponent\'s Summon', () => {
+  const t = new Table([[0, K('Sovereign Solstice'), M, 2]], { deck2: ['Effect Veiler'] }); t.end();
+  t.summon('Effect Veiler', { chain: [K('Sovereign Solstice')] });
+  return check([[inc(t.gy(1), 'Effect Veiler'), 'not destroyed: ' + t.m(1)]]);
+});
+test('Halcyon: Eclipse banishes a monster on the opponent\'s turn', () => {
+  const t = knights(K('Knight Eclipse')); t.end({ chain: [K('Knight Eclipse')], pick: ['Dark Magician'] });
+  return check([[inc(t.rm(1), 'Dark Magician'), 'nothing banished: ' + t.m(1)]]);
+});
+test('Halcyon: Corona bounces a card on the opponent\'s turn', () => {
+  const t = knights(K('Warden Corona')); t.end({ chain: [K('Warden Corona')], pick: ['Dark Magician'] });
+  return check([[inc(t.hand(1), 'Dark Magician'), 'not returned: ' + t.m(1)]]);
+});
+test('Halcyon: Sentinel jumps in on the opponent\'s turn and makes an Xyz', () => {
+  const t = new Table([[0, K('Herald'), M, 1], [0, K('Sentinel'), H]], { extra: [K('Paladin Aster')], deck2: ['Effect Veiler'] });
+  t.end({ chain: [K('Sentinel')], pick: [K('Paladin Aster')] });
+  if (!inc(t.m(0), K('Paladin Aster'))) t.summon('Effect Veiler', { chain: [K('Sentinel')], pick: [K('Paladin Aster')] });
+  return check([[inc(t.m(0), K('Paladin Aster')), 'no Aster: ' + t.m(0) + ' | hand ' + t.hand(0)]]);
+});
+// ---------------------------------------------------------------- Ace♡Soul and the Alia Terra
+const AS = (n) => 'Ace♡Soul - ' + n, AT = (n) => n + ' of the Alia Terra';
+const SAL = AS('Salome'), PJ = AS('Paperjack'), ASHA = AT('Asha'), MASQ = AT('Masquerade'), LAT = AT('Lattice'), CONIX = AT('Conix'), MORD_AT = AT('Mordane');
+const TOP = 'The Big Top of the Alia Terra', DEALT = 'Dealt the Ace of Hearts', CROSS = 'Crossing Into Alia Terra', CHOIR = AT('Submerged Choir'), ENCORE = AT('Encore');
+const HARL = AS('Harlequade'), VAN = AS('Vanthe'), GRIM = AS('Grimnath'), MORD = AS('Mordane'), ULG = AS('Ulgrum');
+const ELD = 'Alia Terra - Eldritch Grimnath', ULG_AT = 'Alia Terra - Ulgrum', HOLLOW = 'Alia Terra - Hollow Ringmaster';
+test('Ace♡Soul: Asha Summons Masquerade from the Deck, which Sets The Big Top', () => {
+  const t = new Table([[0, ASHA, H]], { deck: [MASQ, TOP] });
+  t.use(ASHA, { pick: [MASQ, TOP] });
+  return check([[inc(t.m(0), MASQ), 'no Masquerade: ' + t.m(0)], [inc(t.st(0), TOP), 'Big Top not Set: ' + t.st(0)], [inc(t.gy(0), ASHA), 'Asha not discarded']]);
+});
+test('Ace♡Soul: Asha counts as a Zombie in the Deck (Lattice finds her)', () => {
+  const t = new Table([[0, LAT, H], [0, SAL, G]], { deck: [ASHA] });
+  t.synchro(LAT);
+  t.use(LAT, { pick: [ASHA, ASHA] });
+  return check([[inc(t.gy(0), LAT), 'Lattice not sent'], [inc(t.gy(0), ASHA), 'Asha was not found (then discarded): hand ' + t.hand(0) + ' gy ' + t.gy(0)]]);
+});
+test('Ace♡Soul: Salome sends Paperjack, which finds Crossing Into Alia Terra', () => {
+  const t = new Table([[0, SAL, H]], { deck: [PJ, CROSS] });
+  t.summon(SAL, { pick: [PJ, CROSS] });
+  return check([[inc(t.gy(0), PJ), 'Paperjack not sent: ' + t.gy(0)], [inc(t.hand(0), CROSS), 'no Crossing: ' + t.hand(0)]]);
+});
+test('Ace♡Soul: Crossing fuses Salome + Masquerade into Vanthe; Salome draws, Masquerade refills, Asha returns, Vanthe Sets Choir', () => {
+  const t = new Table([[0, CROSS, H], [0, SAL, M, 1], [0, MASQ, M, 2], [0, ASHA, G]], { deck: [LAT, CHOIR], extra: [VAN] });
+  t.use(CROSS, { pick: [VAN, SAL, MASQ, LAT, CHOIR] });
+  return check([[inc(t.m(0), VAN), 'no Vanthe: ' + t.m(0)], [inc(t.m(0), ASHA), 'Asha did not come back: ' + t.m(0)], [inc(t.st(0), CHOIR), 'Choir not Set: ' + t.st(0)],
+    [inc(t.gy(0), LAT), 'Masquerade did not send Lattice: ' + t.gy(0)], [!inc(t.gy(0), MASQ), 'Masquerade stayed in the GY'], [t.hand(0).length === 1, 'Salome did not draw: ' + t.hand(0)]]);
+});
+test('Ace♡Soul: Crossing banishes the material it takes from the GY, then gets Salome back', () => {
+  const t = new Table([[0, CROSS, H], [0, SAL, M, 2], [0, PJ, G]], { extra: [VAN] });
+  t.use(CROSS, { pick: [VAN, SAL, PJ] });
+  t.use(CROSS, { pick: [SAL] });
+  return check([[inc(t.m(0), VAN), 'no Vanthe: ' + t.m(0)], [inc(t.rm(0), PJ), 'Paperjack not banished: ' + t.rm(0)], [inc(t.hand(0), SAL), 'Salome not back: ' + t.hand(0)]]);
+});
+test('Ace♡Soul: The Big Top returns a banished Zombie when an Ace♡Soul Fusion arrives', () => {
+  const t = new Table([[0, TOP, H], [0, CROSS, H], [0, SAL, M, 2], [0, PJ, G]], { extra: [VAN] });
+  t.use(TOP);
+  t.use(CROSS, { pick: [VAN, SAL, PJ, PJ] });
+  return check([[inc(t.m(0), VAN), 'no Vanthe'], [inc(t.gy(0), PJ), 'Paperjack not returned: rm ' + t.rm(0) + ' gy ' + t.gy(0)]]);
+});
+test('Ace♡Soul: Vanthe turns into Harlequade on the opponent\'s turn', () => {
+  const t = new Table([[0, VAN, M, 2], [0, MASQ, G]], { extra: [HARL] });
+  t.end({ chain: [VAN], pick: [HARL, MASQ] });
+  return check([[inc(t.m(0), HARL), 'no Harlequade: ' + t.m(0)], [inc(t.rm(0), VAN), 'Vanthe not banished'], [inc(t.hand(0), MASQ), 'Harlequade did not add Masquerade: ' + t.hand(0)]]);
+});
+test('Ace♡Soul: Harlequade negates a monster effect by banishing a Zombie', () => {
+  const t = new Table([[0, HARL, M, 2], [0, CONIX, G], [1, 'Snake-Eye Ash', H]], { deck2: ['Snake-Eye Oak', 'Snake-Eye Oak'] });
+  t.end();
+  t.summon('Snake-Eye Ash', { chain: [HARL], pick: [CONIX] });
+  return check([[inc(t.rm(0), CONIX), 'no cost paid: ' + t.rm(0)], [t.hand(1).length === 1, 'Ash searched anyway: ' + t.hand(1)]]);
+});
+test('Ace♡Soul: Grimnath fuses itself with a GY monster into Mordane, which destroys 2', () => {
+  const t = new Table([[0, GRIM, M, 2], [0, CONIX, G], [1, 'Dark Magician', M, 2], [1, 'Messenger of Peace', S, 2]], { extra: [MORD] });
+  t.use(GRIM, { pick: [CONIX, MORD, 'Dark Magician', 'Messenger of Peace'] });
+  return check([[inc(t.m(0), MORD), 'no Mordane: ' + t.m(0)], [inc(t.rm(0), CONIX), 'Conix not banished: ' + t.rm(0)],
+    [inc(t.gy(1), 'Dark Magician') && inc(t.gy(1), 'Messenger of Peace'), 'not both destroyed: ' + t.gy(1)]]);
+});
+test('Ace♡Soul: Mordane, sent to the GY, revives 2 Ace♡Soul monsters', () => {
+  const t = new Table([[0, MORD, M, 2], [0, SAL, G], [0, PJ, G], [1, 'Raigeki', H]]);
+  t.end();
+  t.use('Raigeki', { pick: [SAL, PJ] });
+  return check([[inc(t.m(0), SAL) && inc(t.m(0), PJ), 'not revived: ' + t.m(0)]]);
+});
+test('Ace♡Soul: Eldritch Grimnath fuses the Fusion it points to with a GY monster', () => {
+  const t = new Table([[0, ELD, M, 5], [0, VAN, M, 1], [0, CONIX, G], [1, 'Dark Magician', M, 2]], { extra: [MORD] });
+  t.use(ELD, { pick: [VAN, CONIX, MORD, 'Dark Magician'] });
+  return check([[inc(t.m(0), MORD), 'no Mordane: ' + t.m(0)], [inc(t.rm(0), CONIX), 'Conix not banished: ' + t.rm(0)], [inc(t.gy(1), 'Dark Magician'), 'nothing destroyed']]);
+});
+test('Ace♡Soul: Paperjack discards itself to fuse Ulgrum from the GY, and Ulgrum returns a banished Zombie', () => {
+  const t = new Table([[0, PJ, H], [0, SAL, G], [0, ASHA, G]], { extra: [ULG] });
+  t.use(PJ, { pick: [ULG, SAL, PJ, ASHA] });
+  return check([[inc(t.m(0), ULG), 'no Ulgrum: ' + t.m(0) + ' | gy ' + t.gy(0)], [t.rm(0).filter(Boolean).length + t.gy(0).filter(Boolean).length === 3, 'materials lost: rm ' + t.rm(0) + ' gy ' + t.gy(0)],
+    [t.rm(0).filter(Boolean).length >= 2, 'materials not banished (Ulgrum then returns some): rm ' + t.rm(0)]]);
+});
+test('Ace♡Soul: Ulgrum negates and banishes an opponent\'s card', () => {
+  const t = new Table([[0, ULG, M, 2], [0, CONIX, G], [1, 'Pot of Greed', H]]);
+  t.end();
+  t.use('Pot of Greed', { chain: [ULG], pick: [CONIX] });
+  return check([[inc(t.rm(1), 'Pot of Greed'), 'Pot not banished: ' + t.rm(1)], [t.hand(1).length === 1, 'they drew 2: ' + t.hand(1)]]);
+});
+test('Ace♡Soul: Submerged Choir negates a monster effect while you control an Ace♡Soul Fusion', () => {
+  const t = new Table([[0, CHOIR, S, 1, POS.FACEDOWN_DEFENSE], [0, VAN, M, 2], [1, 'Snake-Eye Ash', H]], { deck2: ['Snake-Eye Oak', 'Snake-Eye Oak'] });
+  t.end();
+  t.summon('Snake-Eye Ash', { chain: [CHOIR] });
+  return check([[inc(t.gy(0), CHOIR), 'Choir not used: ' + t.st(0)], [t.hand(1).length === 1, 'Ash searched anyway: ' + t.hand(1)]]);
+});
+test('Ace♡Soul: Conix, discarded, Summons itself and a revealed monster', () => {
+  const t = new Table([[0, SAL, H], [0, CONIX, H], [0, MASQ, H]]);
+  t.use(SAL, { pick: [CONIX, MASQ] });
+  return check([[inc(t.m(0), SAL) && inc(t.m(0), CONIX) && inc(t.m(0), MASQ), 'expected 3 monsters: ' + t.m(0)]]);
+});
+test('Ace♡Soul: Masquerade Summons itself next to a Zombie and Sets a Trap', () => {
+  const t = new Table([[0, MASQ, H], [0, SAL, M, 2]], { deck: [CHOIR] });
+  t.synchro(MASQ, { pick: [CHOIR] });
+  return check([[inc(t.m(0), MASQ), 'not Summoned'], [inc(t.st(0), CHOIR), 'Choir not Set: ' + t.st(0)]]);
+});
+test('Ace♡Soul: Mordane of the Alia Terra arrives free when behind, and breaks a Spell/Trap as Link Material', () => {
+  const t = new Table([[0, MORD_AT, H], [0, SAL, M, 2], [1, 'Dark Magician', M, 1], [1, 'Mystical Elf', M, 2], [1, 'Messenger of Peace', S, 2]], { extra: [ELD] });
+  t.synchro(MORD_AT);
+  t.synchro(ELD, { pick: [MORD_AT, SAL, 'Messenger of Peace'] });
+  return check([[inc(t.m(0), ELD), 'no Eldritch Grimnath: ' + t.m(0)], [inc(t.gy(1), 'Messenger of Peace'), 'Spell not destroyed: ' + t.st(1)]]);
+});
+test('Ace♡Soul: Hollow Ringmaster shuffles away one card per Ace♡Soul name in the GY', () => {
+  const t = new Table([[0, ASHA, M, 1], [0, SAL, M, 2], [0, VAN, M, 3], [0, PJ, G], [1, 'Dark Magician', M, 1], [1, 'Mystical Elf', M, 2], [1, 'Messenger of Peace', S, 2], [1, 'Pot of Greed', S, 3]], { extra: [HOLLOW] });
+  t.synchro(HOLLOW, { pick: [ASHA, SAL, VAN, 'Dark Magician', 'Mystical Elf', 'Messenger of Peace'] });
+  const left = [...t.m(1), ...t.st(1)].filter(Boolean);
+  return check([[inc(t.m(0), HOLLOW), 'no Hollow Ringmaster: ' + t.m(0)], [left.length === 1, 'expected 1 card left: ' + left]]);
+});
+test('Ace♡Soul: Alia Terra Ulgrum brings a Level 7 Zombie from the Deck or GY', () => {
+  const t = new Table([[0, ASHA, M, 1], [0, SAL, M, 2], [0, MASQ, M, 3]], { deck: [LAT], extra: [ULG_AT] });
+  t.synchro(ULG_AT, { pick: [ASHA, SAL, MASQ, LAT] });
+  return check([[inc(t.m(0), ULG_AT), 'no Ulgrum: ' + t.m(0)], [inc(t.m(0), LAT) || inc(t.m(0), MASQ), 'no Level 7 Summoned: ' + t.m(0)]]);
+});
+test('Ace♡Soul: Encore Summons an Alia Terra monster from the hand', () => {
+  const t = new Table([[0, ENCORE, S, 1], [0, CONIX, G], [0, MASQ, H]]);
+  t.use(ENCORE, { pick: [CONIX, MASQ] });
+  return check([[inc(t.m(0), MASQ), 'not Summoned: ' + t.m(0)], [inc(t.rm(0), CONIX), 'no cost']]);
+});
+test('Ace♡Soul: after Dealt the Ace of Hearts only Zombies come from the Extra Deck', () => {
+  const t = new Table([[0, DEALT, H], [0, 'Dark Magician', M, 2]], { deck: [ASHA], extra: ['Link Spider'] });
+  const before = t.has('special_summons', 'Link Spider');
+  t.use(DEALT, { pick: [ASHA] });
+  return check([[inc(t.hand(0), ASHA), 'no search'], [t.has('special_summons', 'Link Spider') < 0, 'lock did not stop Linkuriboh (before: ' + before + ')']]);
+});
+test('Ace♡Soul: Crossing fuses a monster from the hand with one banished from the GY', () => {
+  const t = new Table([[0, CROSS, H], [0, SAL, H], [0, ASHA, G]], { extra: [VAN] });
+  t.use(CROSS, { pick: [VAN, SAL, ASHA] });
+  return check([[inc(t.m(0), VAN), 'no Vanthe: ' + t.m(0) + ' | hand ' + t.hand(0) + ' | gy ' + t.gy(0)], [inc(t.rm(0), ASHA), 'Asha not banished: ' + t.rm(0)], [inc(t.gy(0), SAL), 'Salome not sent from the hand']]);
+});
+test('Ace♡Soul: Crossing fuses 2 monsters from the hand', () => {
+  const t = new Table([[0, CROSS, H], [0, SAL, H], [0, MASQ, H]], { extra: [VAN] });
+  t.use(CROSS, { pick: [VAN, SAL, MASQ] });
+  return check([[inc(t.m(0), VAN), 'no Vanthe: ' + t.m(0) + ' | hand ' + t.hand(0)]]);
 });
 for (const c of cards.values()) if (c[F.CODE] >= 912000000 && c[F.CODE] < 912001000) { const h = newHost({ decks: [{ main: [c[F.CODE]], extra: [] }, { main: [], extra: [] }], seed: [1, 1, 1, 1], hand: 0, onUpdate() {} }); if (h.errors.length) { fails.push(c[F.NAME]); console.log(c[F.NAME], h.errors); } h.close(); }
 

@@ -25,11 +25,11 @@ DESIGNS = os.path.join(ROOT, '..', 'Card Maker', 'designs.json')
 TYPE = dict(MONSTER=1, SPELL=2, TRAP=4, NORMAL=0x10, EFFECT=0x20, FUSION=0x40, TUNER=0x1000, SYNCHRO=0x2000, TOKEN=0x4000, QUICK=0x10000, FIELD=0x80000, XYZ=0x800000, LINK=0x4000000)
 LINK_BITS = dict(bottom_left=0x1, bottom=0x2, bottom_right=0x4, left=0x8, right=0x20, top_left=0x40, top=0x80, top_right=0x100)
 ATTR = dict(EARTH=1, WATER=2, FIRE=4, WIND=8, LIGHT=16, DARK=32, DIVINE=64)
-RACE = dict(Warrior=1, Fiend=8, Pyro=128)
+RACE = dict(Warrior=1, Fairy=4, Fiend=8, Zombie=16, Pyro=128)
 
-AGNI, PAWN, BOOGIE, BASE = 0xfa0, 0x1fa0, 0xfa1, 912000000
+AGNI, PAWN, BOOGIE, HALCYON, ACESOUL, ALIATERRA, BASE = 0xfa0, 0x1fa0, 0xfa1, 0xfa2, 0xfa3, 0xfa4, 912000000
 TOKEN_CODE = 912000199  # Boogie Token
-SETS = {'AGNI': (0, 17), 'BOOG': (100, 17)}  # set code prefix: (card number offset, cards expected, counting the Token)
+SETS = {'AGNI': (0, 17), 'BOOG': (100, 17), 'HALC': (200, 11), 'ACES': (300, 20)}  # set code prefix: (card number offset, cards expected, counting the Token)
 PROMPTS = {
     'Agniranga Raja': ['Add 1 "Agniranga" monster from your Deck to your hand?', "Move a Pawn to your opponent's Monster Zone",
                        "Move a Pawn to their Spell & Trap Zone", 'Promote a Pawn'],
@@ -67,6 +67,39 @@ PROMPTS = {
     'Boogie Down Change Partners': ['Special Summon a "Boogie Down" monster of a new card type'],
     'Boogie Down Lights Out': ['Tribute Boogie Tokens to destroy that many cards'],
     'Boogie Token': [],
+    'Halcyon Herald': ['Special Summon this card from your hand', 'Add 1 "Halcyon" monster from your Deck', 'Special Summon a Level 5 "Halcyon" monster from your Deck',
+                       'Only Xyz or Synchro Monsters from the Extra Deck this turn'],
+    'Halcyon Squire': ['Special Summon this card from your hand', 'Special Summon a Level 5 "Halcyon" monster from your hand or Deck', 'Special Summon a Level 5 "Halcyon" monster from your GY'],
+    'Halcyon Lancer': ['Special Summon this card from your hand', 'Add 1 "Halcyon" Spell/Trap from your Deck', 'Draw 1 card'],
+    'Halcyon Sentinel': ['Special Summon this card from your hand', 'Add a "Halcyon" monster from your GY to your hand', 'Xyz Summon a "Halcyon" Xyz Monster now?'],
+    'Halcyon Banner': ['Add 1 "Halcyon" monster from your Deck to your hand?'],
+    'Halcyon Oath': ['Special Summon 2 Level 5 "Halcyon" monsters', 'Activate from your hand', 'Xyz Summon a "Halcyon" Xyz Monster with them?'],
+    'Halcyon Rally': ['Negate the effects of a face-up card', 'Also destroy it?'],
+    'Halcyon Paladin Aster': ['Special Summon a Level 5 "Halcyon" monster from your hand or GY', 'Negate the activation and destroy it'],
+    'Halcyon Warden Corona': ['Special Summon a Level 5 "Halcyon" monster from your Deck', 'Return a card to the hand'],
+    'Halcyon Knight Eclipse': ['Attach a "Halcyon" monster from your GY', 'Banish a face-up monster'],
+    'Halcyon Sovereign Solstice': ['Add 1 "Halcyon" Spell/Trap from your Deck', 'Negate the Summon and destroy it'],
+    'Ace♡Soul - Salome': ['Special Summon this card from your hand', 'Send an "Ace♡Soul" or "Alia Terra" monster from your Deck to the GY', 'Draw 1 card'],
+    'Ace♡Soul - Paperjack': ['Add a Spell/Trap that mentions "Ace♡Soul" from your Deck', 'Fusion Summon by banishing materials from your GY'],
+    'Asha of the Alia Terra': ['Special Summon an "Alia Terra" monster from your Deck', 'Special Summon this card from the GY'],
+    'Masquerade of the Alia Terra': ['Special Summon this card from your hand', 'Set a Spell/Trap that mentions "Ace♡Soul" from your Deck',
+                                     'Shuffle this card into the Deck and send an "Alia Terra" monster to the GY'],
+    'Lattice of the Alia Terra': ['Special Summon this card from your hand', 'Add a Level 7 or lower Zombie monster, then discard 1 card'],
+    'Conix of the Alia Terra': ['Reveal a monster in your hand and Special Summon both', 'Send 1 card from your Deck to the GY', 'Banish this card to destroy the card that targeted'],
+    'The Big Top of the Alia Terra': ['Add an "Ace♡Soul" or "Alia Terra" monster from your Deck?', 'Return a banished Zombie monster to the GY'],
+    'Dealt the Ace of Hearts': ['Add an "Ace♡Soul" or "Alia Terra" monster from your Deck'],
+    'Crossing Into Alia Terra': ['Fusion Summon an "Ace♡Soul" Fusion Monster', 'Add "Ace♡Soul - Salome" from your Deck or GY'],
+    'Submerged Choir of the Alia Terra': ['Negate that activation', 'Link Summon a Zombie Link Monster now?'],
+    'Ace♡Soul - Harlequade': ['Add an "Alia Terra" monster from your GY', 'Negate that effect'],
+    'Ace♡Soul - Vanthe': ['Set a Spell/Trap that mentions "Ace♡Soul" from your Deck', 'Banish this card for an "Ace♡Soul" Fusion Monster 1 Level lower'],
+    'Ace♡Soul - Grimnath': ['Send an "Ace♡Soul" or "Alia Terra" monster from your Deck to the GY', 'Fusion Summon with this card and a monster in your GY'],
+    'Ace♡Soul - Mordane': ['Destroy up to 2 cards on the field', 'Special Summon 2 "Ace♡Soul" monsters from your GY'],
+    'Ace♡Soul - Ulgrum': ['Return up to 3 banished Zombie monsters to the GY', 'Negate that activation and banish the card'],
+    'Alia Terra - Eldritch Grimnath': ['Special Summon a banished Zombie monster', 'Fusion Summon with the Fusion Monster this card points to'],
+    'Alia Terra - Ulgrum': ['Special Summon a Level 7 Zombie monster from your Deck or GY', "Shuffle 1 card from each player's GY or banishment into the Deck"],
+    'Mordane of the Alia Terra': ['Special Summon this card from your hand', 'Destroy a Spell/Trap on the field'],
+    'Encore of the Alia Terra': ['Special Summon an "Alia Terra" monster from your hand', 'Send an "Ace♡Soul" or "Alia Terra" monster from your Deck to the GY'],
+    'Alia Terra - Hollow Ringmaster': ['Shuffle cards your opponent controls into the Deck'],
 }
 
 
@@ -96,7 +129,10 @@ def custom_cards():
             if 'Tuner' in c['abilities']:
                 t |= TYPE['TUNER']
             t |= {'synchro': TYPE['SYNCHRO'], 'fusion': TYPE['FUSION'], 'xyz': TYPE['XYZ'], 'link': TYPE['LINK']}.get(frame, 0)
-        setcodes = [] if frame == 'token' else [PAWN] if ' Pawn ' in c['name'] else [AGNI] if prefix == 'AGNI' else [BOOGIE]
+        if prefix == 'ACES':  # two archetypes in one set: the name says which
+            setcodes = [ACESOUL] if c['name'].startswith('Ace♡Soul') else [ALIATERRA] if 'Alia Terra' in c['name'] else []
+        else:
+            setcodes = [] if frame == 'token' else [PAWN] if ' Pawn ' in c['name'] else [AGNI] if prefix == 'AGNI' else [HALCYON] if prefix == 'HALC' else [BOOGIE]
         mon = t & 1
         if frame == 'link':
             level, dfn = len(c['links']), sum(LINK_BITS[x] for x in c['links'])
@@ -130,7 +166,7 @@ def custom_only():
 
 
 def own_setnames():
-    return {str(AGNI): 'Agniranga', str(PAWN): 'Agniranga Pawn', str(BOOGIE): 'Boogie Down'}
+    return {str(AGNI): 'Agniranga', str(PAWN): 'Agniranga Pawn', str(BOOGIE): 'Boogie Down', str(HALCYON): 'Halcyon', str(ACESOUL): 'Ace♡Soul', str(ALIATERRA): 'Alia Terra'}
 
 
 def official_cards(babel):

@@ -221,7 +221,7 @@ function practice() {
 }
 
 // ---------------------------------------------------------------- home and decks
-const cover = (d) => d.main.find((c) => c >= 912000100 && c < 912000200) ? 912000111 : d.main.find((c) => c >= 912000000 && c < 912000100) ? 912000007 : d.main.find((c) => DB.get(c)?.[F.TYPE] & 1 && (DB.get(c)[F.LEVEL] & 0xff) >= 7) ?? d.main[0] ?? d.extra[0];
+const cover = (d) => d.main.find((c) => c >= 912000300 && c < 912000400) ? 912000301 : d.main.find((c) => c >= 912000200 && c < 912000300) ? 912000208 : d.main.find((c) => c >= 912000100 && c < 912000200) ? 912000111 : d.main.find((c) => c >= 912000000 && c < 912000100) ? 912000007 : d.main.find((c) => DB.get(c)?.[F.TYPE] & 1 && (DB.get(c)[F.LEVEL] & 0xff) >= 7) ?? d.main[0] ?? d.extra[0];
 function deckCard(d, chosen, onclick) { const b = h('button', 'deck' + (chosen ? ' chosen' : '')); b.setAttribute('aria-pressed', chosen); const a = h('div', 'cover'); artFor(cover(d)).then((u) => { if (u) a.style.backgroundImage = `url("${u}")`; }); b.append(a, h('b', '', d.name), h('span', '', d.about || `${d.main.length} cards, ${d.extra.length} in the Extra Deck`)); b.onclick = onclick; return b; }
 function home() {
   show('home'); $('#name').value = prefs.name;

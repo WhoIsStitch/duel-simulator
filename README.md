@@ -2,7 +2,7 @@
 
 **Play it here: https://whoisstitch.github.io/duel-simulator/**
 
-Play Yu-Gi-Oh! against a friend in your browser, with the custom Agniranga and Boogie Down archetypes and almost 15,000 cards. There's nothing to install, and the rules are handled for you.
+Play Yu-Gi-Oh! against a friend in your browser, with the custom Agniranga, Boogie Down, Halcyon and Ace♡Soul archetypes and almost 15,000 cards. There's nothing to install, and the rules are handled for you.
 
 ## Play a friend
 1. Pick a deck and press **Open a room**.
@@ -42,6 +42,8 @@ To play on a phone at home, double-click **Start Duel Simulator.bat** on the com
 - **Agniranga:** the pure custom deck, with hand traps but no partner archetype.
 - **Agniranga Infernoble:** the custom deck with Infernoble Knights.
 - **Boogie Down:** the custom disco deck. Boogie Tokens take your opponent's Monster Zones.
+- **Halcyon:** the custom kingfisher knights. Every knight is Level 5, so any two make a Rank 5 Xyz or a Level 10 Synchro.
+- **Ace♡Soul:** the custom ruined-circus deck. Zombies fill the GY, and "Ace♡Soul" Fusions turn into each other on your opponent's turn.
 - **Snake-Eye Fire King:** a strong, modern deck.
 - **Blue-Eyes White Dragon:** simple and good for learning.
 
@@ -69,7 +71,7 @@ Then go to http://localhost:8790. Run the tests with `npm test`.
 | Update the card data | `python tools/build_data.py --custom` after changing our own cards; the full rebuild is explained in the file |
 | Change the ready-made decks | Edit and run `tools/make_decks.py` |
 
-The Agniranga and Boogie Down card scripts are in `custom/scripts` (`agniranga.lua` and `boogie.lua` hold the shared parts). Boogie Down cards are numbered 912000101 to 912000116, and the Boogie Token is 912000199.
+The Agniranga and Boogie Down card scripts are in `custom/scripts` (`agniranga.lua` and `boogie.lua` hold the shared parts). Boogie Down cards are numbered 912000101 to 912000116, and the Boogie Token is 912000199. Halcyon cards are numbered 912000201 to 912000211 (`halcyon.lua`). Ace♡Soul and Alia Terra cards are numbered 912000301 to 912000320 (`acesoul.lua` holds their shared parts).
 
 ## Credits and licence
 - Rules engine: ygopro-core by the EDOPro team, through [ocgcore-wasm](https://github.com/n1xx1/ocgcore-wasm)

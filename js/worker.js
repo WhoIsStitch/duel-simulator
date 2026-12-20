@@ -14,11 +14,11 @@ const ready = (async () => {
   coreList = core;
   lib = await createCore({ sync: true, print: () => {}, printErr: () => {} });
 })();
-const pathOf = (name) => (/^(agniranga\.lua|boogie\.lua|c912\d{6}\.lua)$/.test(name) ? 'custom/scripts/' : 'data/scripts/') + name;
+const pathOf = (name) => (/^(agniranga\.lua|boogie\.lua|halcyon\.lua|acesoul\.lua|c912\d{6}\.lua)$/.test(name) ? 'custom/scripts/' : 'data/scripts/') + name;
 
 // Fetch everything the two decks need at once; anything missed is fetched when the engine asks for it.
 async function prefetch(decks) {
-  const names = new Set([...coreList, 'agniranga.lua', 'boogie.lua']);
+  const names = new Set([...coreList, 'agniranga.lua', 'boogie.lua', 'halcyon.lua', 'acesoul.lua']);
   for (const d of decks) for (const c of [...d.main, ...d.extra]) { const b = baseCode(c, cards); if (cards.get(b)?.[F.TYPE] & 0x10 && !(cards.get(b)[F.TYPE] & 0x1000000)) scripts.has(`c${b}.lua`) || scripts.set(`c${b}.lua`, null); names.add(`c${b}.lua`); }
   const todo = [...names].filter((n) => !scripts.has(n));
   let i = 0, done = 0;
